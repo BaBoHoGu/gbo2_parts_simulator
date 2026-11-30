@@ -200,6 +200,15 @@ function headsFor(name, weapons) {
     const ab = weapons.filter(w => abbrevEq(name, w.key));
     if (new Set(ab.map(w => bodyOf(w.key))).size === 1) hit = ab;
   }
+  /* 그래도 없으면 개수 말 「連装」 을 빼고 대 본다 — 「×２」 를 떼고 보는 것과 같은 까닭이다. 실측(2026-11-26 구울):
+     공식 「グール用連装ミサイル」 ↔ 위키 「グール用ミサイル」. 몸통이 **하나로** 정해질 때만,
+     뺀 몸통이 6글자 이상일 때만(「連装ミサイル」 → 「ミサイル」 처럼 짧으면 엉뚱한 무장에 붙는다). */
+  if (!hit.length) {
+    const noRen = s => bodyOf(s).replace(/\d*連装/g, '');
+    const nb = noRen(name);
+    const rn = nb.length >= 6 ? weapons.filter(w => noRen(w.key) === nb) : [];
+    if (new Set(rn.map(w => bodyOf(w.key))).size === 1) hit = rn;
+  }
   if (!hit.length) return null;
   /* ■ 공식 이름에 꼬리가 있으면 **그 꼬리가 먼저다.**
      꼬리 없는 것을 먼저 찾았더니 헤이즐 아우슬라[GAU]에서 틀렸다 —

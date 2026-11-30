@@ -143,12 +143,27 @@ function buildIndex(lines) {
     return '';
   };
   const stack = [];            // depth → 무장 이름
+  /* 자식 없는 무장 이름 줄 — 위키가 들여쓰기를 빼먹어 그 무장의 항목이 **형제 자리**에 놓인 곳이 있다. 실측
+     (2026-11-26 육전 고기동형 자쿠):
+         d0  ヒート・ホーク［強化］
+         d0  下格闘補正上昇            ← 무장 아래여야 할 것이 형제로
+         d1    130％ → 150％
+     이름 줄 바로 뒤에 이어지는 같은 깊이의 항목 줄만 그 무장 것으로 본다 — 항목이 아닌 줄이 오면 끊는다.
+     이름처럼 생긴 줄(가타카나·괄호, 값·콜론 없음)만. 「機体HP上昇」 같은 기체 항목은 동작어로 끝나 이름이 못 된다. */
+  let bare = null;             // { depth, text }
+  const looksName = t => /[ァ-ヶ［\[]/.test(t) && !/→|[：:]/.test(t);
   for (let i = 0; i < lines.length; i++) {
     const { depth, text } = lines[i];
     stack.length = depth;
-    const weapon = stack.filter(Boolean).pop() || '';
+    if (bare && depth < bare.depth) bare = null;
+    let weapon = stack.filter(Boolean).pop() || '';
     if (isGrouping(text)) continue;
-    if (isMetric(text)) { out.push({ weapon: nrm(weapon), weaponRaw: weapon, label: text, value: firstValue(i) }); continue; }
+    if (isMetric(text)) {
+      if (!weapon && bare && bare.depth === depth) weapon = bare.text;
+      else if (depth <= (bare ? bare.depth : -1)) bare = null;
+      out.push({ weapon: nrm(weapon), weaponRaw: weapon, label: text, value: firstValue(i) }); continue;
+    }
+    if (depth <= (bare ? bare.depth : -1)) bare = null;   // 항목이 아닌 줄 — 끊는다
     /* 동작어 없이 항목 이름만 적고 그 아래를 모드로 나눈 꼴 — 2026-10-29 FA Mk-Ⅲ 「装甲部ビーム・キャノンx2」:
            威力 / 非集束時 / Lv1：400 → 450 …  /  集束時 / Lv1：650 → 700 …
        무장 머리줄이 아니라 **항목**이다(바로 아래가 문맥층). 값은 아래를 다 이어 붙인다 — 모드 구간은 pickPair 가 가른다. */
@@ -159,6 +174,7 @@ function buildIndex(lines) {
     }
     if (isContext(text)) continue;
     if (hasChild(i)) stack[depth] = text;
+    else if (looksName(text)) bare = { depth, text };
   }
   return out;
 }

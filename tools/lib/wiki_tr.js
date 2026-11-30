@@ -25,6 +25,8 @@ const TERMS = (() => {
   return Object.entries(raw).filter(([k]) => !k.startsWith('_'))
     .sort((a, b) => b[0].length - a[0].length);
 })();
+/** 통째 표기 조회용 — 문장 안의 무장 이름이 용어 사전에 통째로 있으면 그것이 이긴다(공식 한국어로 손으로 맞춘 것) */
+const TERM_MAP = new Map(TERMS);
 
 const SKILL = Object.assign({}, rd('data/i18n/skills.json'), rd('data/i18n/skill_text.json'));
 const WEAPON = rd('data/i18n/weapons.json');
@@ -67,8 +69,18 @@ function trLine(text) {
     if (byRule && !hasJa(byRule)) return byRule;
   }
 
-  // ② 스킬 이름을 먼저 떼어 자리표로 바꾼다
   const held = [];
+  /* ①-2 문장 안의 무장 이름 — 「新規副兵装であるXと入れ替え」 · 「副兵装にXを新規追加」 의 X 는 무장 이름이다(2026-11-30).
+     용어 치환에 맡기면 이름이 조각나 일본어가 남는다(「BD3号機用頭部バルカン와 교체」). 줄 전체와 같은 차례로 찾는다 —
+     용어 사전의 통째 표기(공식 한국어로 손으로 맞춘 것) → 무장 사전 → 무장명 규칙(일본어가 안 남을 때만). */
+  s = s.replace(/^(新規(?:主|副)兵装である|(?:主|副)兵装に)(.+?)(と入れ替え|を新規追加)/, (m, a, name, b) => {
+    const ko = TERM_MAP.get(name) || weaponKo(name) || (WTR && (() => { const r = WTR(name); return r && !hasJa(r) ? r : null; })());
+    if (!ko) return m;
+    held.push(ko);
+    return a + '\u0000' + (held.length - 1) + '\u0000' + b;
+  });
+
+  // ② 스킬 이름을 먼저 떼어 자리표로 바꾼다
   /* 사전에 **있는** 이름만 떼어 둔다. 없는데도 떼면 그 안의 말이 용어 치환을 못 받아
      「能力UP「覚醒（B）」」처럼 중첩된 이름이 통째로 일본어로 남는다(실제로 그랬다). */
   s = s.replace(/「([^」]+)」/g, (m, inner) => {
@@ -86,7 +98,11 @@ function trLine(text) {
 
   /* 「と」 → 「와」 는 앞 글자에 받침이 있으면 「과」 다(「머리 발칸와」 → 「머리 발칸과」, 2026-11-27).
      앞이 한글 음절이고 뒤가 공백 · 줄 끝일 때만 — 낱말 안의 「와」 는 건드리지 않는다. */
-  s = s.replace(/([가-힣])와(?=\s|$)/g, (m, c) => c + ((c.charCodeAt(0) - 0xAC00) % 28 ? '과' : '와'));
+  /* 「を」 → 「를」 도 같다 — 받침 뒤는 「을」(「내격투 보정를」 → 「내격투 보정을」, 2026-11-30).
+     닫는 괄호 너머의 마지막 글자를 본다 — 「하이드 봄[부설]를」 → 「…[부설]을」 */
+  const batchim = c => (c.charCodeAt(0) - 0xAC00) % 28 !== 0;
+  s = s.replace(/([가-힣])([\]）)」』]*)와(?=\s|$)/g, (m, c, br) => c + br + (batchim(c) ? '과' : '와'));
+  s = s.replace(/([가-힣])([\]）)」』]*)를(?=\s|$)/g, (m, c, br) => c + br + (batchim(c) ? '을' : '를'));
 
   /* 동작어 앞에 공백을 넣어 뒀으므로 겹친 공백을 정리한다.
      「LV1-4機体：」 처럼 콜론 앞뒤가 붙는 자리는 건드리지 않는다. */
