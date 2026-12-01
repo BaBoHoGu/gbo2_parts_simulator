@@ -498,10 +498,10 @@ function realAddDate(ms, ourDate) {
     + '  (' + (fillTry ? (fillOk / fillTry * 100).toFixed(1) : 0) + '%)'
     + (fillOvUsed.size ? ' — 그중 공식 조정 표(손으로 옮김) ' + fillOvUsed.size + '줄' : ''));
   if (missAll.length) {
-    const WHY = { wait: '위키 대기', weapon: '무장 못 찾음', item: '항목 못 찾음', pair: '값 쌍 못 고름', wikiq: '위키 값 미정(?)', key: '항목어 못 읽음', kr: '한국어 경로' };
+    const WHY = { wait: '위키 대기', weapon: '무장 못 찾음', item: '항목 못 찾음', pair: '값 쌍 못 고름', wikiq: '위키 값 미정(?)', dup: '같은 이름 행', key: '항목어 못 읽음', kr: '한국어 경로' };
     const cnt = {}; for (const m of missAll) cnt[m.why] = (cnt[m.why] || 0) + 1;
     console.log('  못 채운 줄 ' + missAll.length + ' — ' + Object.keys(cnt).map(k => (WHY[k] || k) + ' ' + cnt[k]).join(' · '));
-    for (const m of missAll.filter(x => x.why !== 'wait' && x.why !== 'wikiq')) console.log('     [' + (WHY[m.why] || m.why) + '] ' + m.date + ' ' + m.ko + ' ' + m.line);
+    for (const m of missAll.filter(x => x.why !== 'wait' && x.why !== 'wikiq' && x.why !== 'dup')) console.log('     [' + (WHY[m.why] || m.why) + '] ' + m.date + ' ' + m.ko + ' ' + m.line);
   }
   const ovMiss = FILL_OV.filter((o, i) => !fillOvUsed.has(i));
   if (ovMiss.length) console.log('  ⚠ 공식 조정 표 값 중 줄을 못 찾은 것 ' + ovMiss.length + '개 (data/patchnote_fill.override.json):\n'

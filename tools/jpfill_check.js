@@ -353,6 +353,38 @@ ok('그냥 「兵装の切り替え時間」은 짚는다',
   ok('「~できるように変更」도 값 줄이 아니다', JPF.NOT_VALUE.test('・リロードボタンで解除可能に変更'));
 }
 
+/* ── ⑬ 2026-11-26 조정 둘째 물결에서 걸린 꼴 셋 (2026-12-01) ─────────────────── */
+{
+  /* Ⅰ. 공식이 같은 이름 행을 두 번 — 둘째는 채우지 않는다(어느 위키 항목인지 이름으로 모른다). 예전엔 첫 행의 값을 다시 붙였다(거짓) */
+  {
+    const wiki = wl([0, 'NG［C装備］用打撃'], [1, '威力上昇'], [2, 'Lv1：2350 → 2600'],
+      [0, 'NG［C装備］用打撃（覚醒）'], [1, '威力上昇'], [2, 'Lv1：2900 → 3000']);
+    const kr = sec([row('NG[C]용 타격', '・위력 「2450」→「2600」으로 상승'), row('NG[C]용 타격', '【통상 격투】', '・위력 상승')]);
+    const jp = sec([row('ＮＧ[Ｃ装備]用打撃', '・威力「2450」→「2600」に上昇'), row('ＮＧ[Ｃ装備]用打撃', '【通常格闘】', '・威力を上昇')]);
+    const r = JPF.fillByJp(kr, jp, wiki);
+    const second = ((r.sections[0].rows[1] || {}).fill || [])[1];
+    ok('같은 이름의 둘째 행은 채우지 않는다 — 첫 행 값(2350→2600)을 다시 붙이지 않는다', !second, second);
+    ok('…그리고 까닭을 dup 으로 남긴다', (r.misses || []).some(m => m.r === 1 && m.why === 'dup'), r.misses);
+  }
+  /* Ⅱ. 위키가 새 무장 X 의 수치를 옛 무장 이름 아래 「新規副兵装であるXと入れ替え」 와 함께 적었다 */
+  {
+    const wiki = wl([0, '60mmバルカン砲x2'], [1, '新規副兵装であるNG［C装備］用60mmV砲x2と入れ替え'],
+      [1, 'よろけ値上昇'], [2, '5% → 7%']);
+    const kr = sec([row('NG[C]용 60mm 발칸포×2', '・비틀거림 축적치 상승')]);
+    const jp = sec([row('ＮＧ[Ｃ装備]用６０ｍｍＶ砲×２', '・よろけの蓄積値を上昇')]);
+    const f = pick(JPF.fillByJp(kr, jp, wiki), 0, /비틀거림/);
+    ok('「…と入れ替え」 아래 적힌 값을 새 무장 것으로 본다 (내러티브 60mm V포 5%→7%)', !!(f && f.from === '5%' && f.to === '7%'), f);
+  }
+  /* Ⅲ. 위키가 모드별 값을 한 줄에 이어 적었다 — 그 모드 구간만 떼어 쓴다 */
+  {
+    const wiki = wl([0, 'ツインバスターライフル【EW】'], [1, '発射間隔短縮'], [2, '通常時：5秒 → 4秒 リミッター解除：3秒 → 2.5秒']);
+    const kr = sec([row('트윈 버스터 라이플【EW】', '【통상 사격】', '・쿨타임 「5.0」→「4.0」으로 단축', '【리미터 해제】', '・쿨타임 단축')]);
+    const jp = sec([row('ツインバスターライフル【ＥＷ】', '【通常射撃】', '・クールタイム「5.0」→「4.0」に短縮', '【リミッター解除】', '・クールタイムを短縮')]);
+    const f = pick(JPF.fillByJp(kr, jp, wiki), 0, /쿨타임 단축/);
+    ok('한 줄에 이어 적은 모드 값 — 【리미터 해제】 는 그 구간만 (3→2.5, 통상 5→4 를 받지 않는다)', !!(f && /^3/.test(f.from) && /^2\.5/.test(f.to)), f);
+  }
+}
+
 /* ── ⑫ 2026-11-26 조정에서 걸린 꼴 둘 (2026-11-30) ───────────────────────────
    배포가 「짝짓기 실패」 로 멈췄다. 위키엔 값이 있었다. */
 {
@@ -595,10 +627,11 @@ if (!fs.existsSync(DATA)) {
     ['2026-08-27', '키하르Ⅱ', /위력 상승$/],                      // 부스티드 H·B 【헤비 어택】 — 전값을 적은 자료가 없다
     /* 2026-11-30 — 위키(11-26 항목)에 **그 값이 없다**. 위키가 나중에 적으면 채워지고, 그때 이 줄은 저절로 할 일이 없어진다. */
     ['2026-11-26', '짐Ⅲ[근접전 사양]', /위력 상승$/],             // 빔 자벨린 【헤비 어택】 — 위키는 통상 격투 위력(2200→2300) 한 줄뿐
-    ['2026-11-26', '육전 고기동형 자쿠', /비틀거림 축적치 상승$/]  // 육전 고기동형 자쿠용 핸드 그레네이드 — 위키에 그 무장 칸이 없다(「入れ替え」 줄에 이름만)
+    ['2026-11-26', '육전 고기동형 자쿠', /비틀거림 축적치 상승$/], // 육전 고기동형 자쿠용 핸드 그레네이드 — 위키에 그 무장 칸이 없다(「入れ替え」 줄에 이름만)
+    ['2026-11-26', '윙 건담 제로【EW】', /위력 상승$/]             // 윙 건담 제로용 빔 사벨×2【EW】 【헤비 어택】 — 위키는 통상 격투 위력(2900→3100) 한 줄뿐(2026-12-01)
   ];
   const isRuled = (d, ko, ln) => ruledEmpty.some(([rd, rk, re]) => rd === d && rk === ko && re.test(ln));
-  let blank = 0, noWhy = [], unmatched = [], waiting = 0, wikiq = 0;
+  let blank = 0, noWhy = [], unmatched = [], waiting = 0, wikiq = 0, dup = 0;
   for (const p of pn.patches || []) for (const a of p.adjusted || []) {
     const why = new Map((a.miss || []).map(m => [m.s + '/' + m.r + '/' + m.l, m.why]));
     (a.sections || []).forEach((s, si) => (s.rows || []).forEach((r, ri) => (r.changes || []).forEach((ln, li) => {
@@ -610,13 +643,15 @@ if (!fs.existsSync(DATA)) {
       if (!w) noWhy.push(tag);
       else if (w === 'wait') waiting++;
       else if (w === 'wikiq') wikiq++;
+      else if (w === 'dup') dup++;     // 공식이 같은 이름 행을 두 번 — 어느 위키 항목인지 모른다(알고 비운 것)
       else if (!isRuled(p.date, a.ko, ln)) unmatched.push('[' + w + '] ' + tag);
     })));
   }
   if (waiting || wikiq) console.log('NOTICE 위키를 기다리는 빈 줄 — 그 날짜 항목 없음 ' + waiting + ' · 「→ ?」 ' + wikiq);
+  if (dup) console.log('NOTICE 공식이 같은 이름 행을 두 번 적어 비운 줄 ' + dup + ' — 어느 위키 항목인지 이름으로 못 가린다');
   ok('수치 없는 빈 줄은 모두 까닭이 적혀 있다 (adjusted[].miss)', noWhy.length === 0, noWhy.slice(0, 8));
   ok('짝짓기 실패로 빈 줄이 없다 (위키에 있는데 못 찾음 — 고칠 것)', unmatched.length === 0, unmatched.slice(0, 12));
-  console.log('  (빈 줄 ' + blank + ' = 대기 ' + waiting + ' · 「?」 ' + wikiq + ' · 판정 ' + (blank - waiting - wikiq - unmatched.length - noWhy.length) + ' · 실패 ' + unmatched.length + ')');
+  console.log('  (빈 줄 ' + blank + ' = 대기 ' + waiting + ' · 「?」 ' + wikiq + ' · 같은 이름 행 ' + dup + ' · 판정 ' + (blank - waiting - wikiq - dup - unmatched.length - noWhy.length) + ' · 실패 ' + unmatched.length + ')');
 
   /* ■ **비어 있어야 하는** 자리 — 위키가 그 모드의 수치를 적지 않았다.
      여기에 값이 생기면 통상 쪽 값을 끌어온 것이다(F89 거짓의 재발). */

@@ -267,6 +267,21 @@ function fillByJp(krSections, jpSections, wikiLines) {
     byWeapon.get(key).items.push(e);
   }
   const weapons = [...byWeapon.values()];
+  /* ■ 「新規副兵装であるXと入れ替え」 — 위키가 **새 무장 X 의 수치를 옛 무장 이름 아래** 적는 꼴(2026-11-26 내러티브 건담[C장비]):
+         60mmバルカン砲x2
+           新規副兵装であるNG［C装備］用60mmV砲x2と入れ替え
+           威力上昇 / 連射性能上昇 / よろけ値上昇 …      ← X 의 값
+     공식은 X 를 제 이름의 행으로 적는다. X 가 위키에 따로 없을 때만, 그 옛 무장 묶음을 X 의 별칭으로 단다. */
+  for (let i = 0; i < (wikiLines || []).length; i++) {
+    const m = String(wikiLines[i].text || '').match(/^新規(?:主|副)兵装である(.+?)と入れ替え/);
+    if (!m) continue;
+    let p = i - 1;
+    while (p >= 0 && wikiLines[p].depth >= wikiLines[i].depth) p--;
+    const owner = p >= 0 ? byWeapon.get(headKey(wikiLines[p].text)) : null;
+    if (!owner || !owner.items.length) continue;
+    if (weapons.some(w => bodyOf(w.key) === bodyOf(m[1]))) continue;
+    weapons.push({ key: m[1], items: owner.items, alias: true });
+  }
   /* ■ 꼬리가 서로 다른 이름을 **소거법**으로 잇는다.
      공식 「シールド・ファンネル[射撃]」 ↔ 위키 「シールド・ファンネル［射出］」 — 射撃/射出 로
      글자가 다르다. 그런데 같은 몸통의 나머지 꼬리([防御]·[感知])는 양쪽이 맞는다.
@@ -305,15 +320,24 @@ function fillByJp(krSections, jpSections, wikiLines) {
        weapon — 위키에서 그 무장을 못 찾음 · key — 그 줄의 항목어를 모름 · item — 무장은 찾았는데 맞는 항목이 없음
        pair   — 항목은 찾았는데 전후 값을 못 고름(위키 값이 「?」 거나 집속/통상이 안 갈림) */
   const misses = [];
+  /* ■ 공식이 **같은 이름의 행을 두 번** 적는다 — 2026-11-26 내러티브 건담[C장비] 「ＮＧ[Ｃ装備]用打撃」:
+       첫 행  威力「2450」→「2600」 · 連撃補正
+       둘째   敵機の耐格闘補正を一部無効化 / 【通常格闘】 威力を上昇 / 【サイコ・フィールド】 威力を上昇   ← 위키의 「打撃（覚醒）」·「サイコ・フィールド」
+     이름만으로는 둘째가 어느 위키 항목인지 모른다. 같은 머리줄을 다시 집었더니 둘째 【通常格闘】 에 첫 행의 2350→2600 이 붙었다
+     (거짓 — 위키로는 覚醒 2900→3000). **둘째부터는 채우지 않고** 까닭을 dup 으로 남긴다. 틀린 수치는 없는 것만 못하다. */
+  const nameSeen = new Map();
   const sections = ks.map((sec, si) => ({
     ...sec,
     rows: (sec.rows || []).map((row, ri) => {
       const jrow = (js[si].rows || [])[ri] || {};
       const jname = jrow.weapon || '';
+      const occ = jname ? (nameSeen.get(nz(jname)) || 0) : 0;
+      if (jname) nameSeen.set(nz(jname), occ + 1);
+      const dupRow = occ > 0;
       /* 무장 이름이 없는 행은 **기체 자체**다(기체 HP·파츠 슬롯·스피드…).
          이것을 빼놓았더니 73줄 — 거의 다 「(더불어 상위 LV도 상승)」 — 이 비었다. */
       const fixed = jname ? tagFix.get(nz(jname)) : null;
-      const heads = fixed ? { base: fixed, byTag: new Map(), all: [fixed] }
+      const heads = dupRow ? null : fixed ? { base: fixed, byTag: new Map(), all: [fixed] }
         : jname ? headsFor(jname, weapons) : mechHead;
       let focus = null;     // 集束 / 非集束
       let sub = null;       // 【リミッター解除】처럼 위키가 따로 적은 무장
@@ -347,7 +371,7 @@ function fillByJp(krSections, jpSections, wikiLines) {
         const cands = keyOfJa(jaLine);
         const hasNum = HAS_NUM.test(jaLine);
         const miss = why => { if (!hasNum) misses.push({ s: si, r: ri, l: li, why, weapon: jname }); return null; };
-        if (!heads) return cands && !NOT_VALUE.test(String(jaLine).trim()) && !hasNum ? (tried++, miss('weapon')) : null;
+        if (!heads) return cands && !NOT_VALUE.test(String(jaLine).trim()) && !hasNum ? (tried++, miss(dupRow ? 'dup' : 'weapon')) : null;
         if (!cands) return null;
         if (NOT_VALUE.test(lineCore(jaLine) ? String(jaLine).trim() : '')) return null;
         /* 「(併せて上位LVも上昇)」 — 공식은 대표 LV 하나만 적는다. 위키는 다 적는다. */
@@ -412,6 +436,21 @@ function pickValue(items, cands, modeLabel, modeState) {
        그 모드의 아무 수치나 붙는다. */
     const m2 = items.find(e => nz(e.label).startsWith(key + '補正') && e.value);
     if (m2) return m2.value;
+    /* ■ 위키가 모드별 값을 **한 줄에 이어** 적은 꼴(2026-11-26 윙 건담 제로【EW】):
+           発射間隔短縮 / 通常時：5秒 → 4秒 リミッター解除：3秒 → 2.5秒
+           よろけ値上昇 / リミッター解除：25% x4 → 35% x4 ※通常時は調整無し
+       항목 이름에 모드가 없어 위 둘에 안 걸린다. 값 안의 「<모드>(時)：」 구간만 떼어 쓴다 — 다른 모드 값을 받지 않게 그 구간만. */
+    const esc = String(modeLabel).replace(/発動中$|中$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const segOf = v => {
+      const s = String(v || '').replace(/　/g, ' ');
+      const mm = new RegExp(esc + '時?\\s*[：:]\\s*').exec(s);
+      if (!mm) return null;
+      const rest = s.slice(mm.index + mm[0].length);
+      const end = rest.search(/\s+[^\s：:→]+[：:]|※/);
+      const seg = (end >= 0 ? rest.slice(0, end) : rest).trim();
+      return seg.includes('→') ? seg : null;
+    };
+    for (const e of items) if (hit(e.label) && e.value) { const sg = segOf(e.value); if (sg) return sg; }
     /* ■ 모드 안에서 못 찾으면 **거기서 끝낸다.** 모드 밖의 같은 항목으로 물러서면
        안 된다 — 그것이 바로 F89 거짓의 뿌리였다: 【ヘビーアタック】「威力を上昇」이
        바로 위 【通常格闘】의 「威力 3000→3200」을 받아 갔다.

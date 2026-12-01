@@ -338,7 +338,7 @@ if (!fs.existsSync(DATA)) {
     /* 위키를 **기다리는** 줄(추출기가 남긴 까닭 wait · wikiq)은 비율에서 뺀다(2026-11-27). 패치 다음 날엔 위키가 아직
        안 적어 비율이 49% 로 떨어져 배포가 섰다 — jpfill_check 와 같은 자로 잰다(짝짓기 실패는 그쪽이 막는다). */
     for (const a of ads) (a.sections || []).forEach((sec, si) => (sec.rows || []).forEach((row, ri) => {
-      const waitAt = new Set((a.miss || []).filter(m => m.s === si && m.r === ri && (m.why === 'wait' || m.why === 'wikiq')).map(m => m.l));
+      const waitAt = new Set((a.miss || []).filter(m => m.s === si && m.r === ri && (m.why === 'wait' || m.why === 'wikiq' || m.why === 'dup')).map(m => m.l));
       (row.changes || []).forEach((line, i) => {
         const f = row.fill && row.fill[i];
         if (/^[【[]/.test(line)) {
