@@ -35,6 +35,34 @@ if (typeof f === 'function') {
   ok('상한만 오르고 스탯 가산이 없으면 null (앱의 예전 규칙 그대로)', f([{ limitUp: 10 }], {}) === null);
 }
 
+/* ── 「특수 강화 장치」 같은 보정 % 파츠와 스킬 몫 (2026-12-01 사용자 확인) ──
+   「ZERO 시스템 수치만 해당 파츠에 반영이 안 된다」 — % 로 오른 몫(ZERO)만 파츠 % 에서 빼고, 고정값 스킬은 파츠 % 를 받는다.
+   예전엔 스킬 몫을 통째로 빼서 EXAM 「사격 +N」 같은 고정값도 20% 를 못 받았다. */
+{
+  const rd = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'));
+  const byCat = rd('parts.json'), msAll = rd('msData.json'), fullst = rd('fullst.json');
+  const every = [].concat(...Object.values(byCat));
+  const beta = every.find(p => p.name === '特殊強化装置[Type-β]_LV1');
+  const ms = msAll.find(m => m.MS名 === 'ウイングガンダムゼロ_LV1');
+  ok('시험 기체·파츠가 있다 (윙 건담 제로 LV1 · 특수 강화 장치[Type-β])', !!(beta && ms));
+  if (beta && ms) {
+    const st = (eq, skill) => C.calcStats(ms, eq, 6, 'なし', byCat, fullst, 1, 'normal', skill);
+    const bare0 = st([], null).total.shoot;                 // 파츠 · 스킬 없이
+    // 고정값 스킬 사격 +10 → (보정 + 10) × 1.2
+    const flat = st([beta], { shoot: 10 }).rawTotal.shoot;
+    ok('고정값 스킬(사격 +10)도 특수 강화 장치 20% 를 받는다 — floor((' + bare0 + ' + 10) × 1.2) = ' + Math.floor((bare0 + 10) * 1.2),
+      flat === Math.floor((bare0 + 10) * 1.2), { 나온값: flat, 기대: Math.floor((bare0 + 10) * 1.2) });
+    // ZERO 시스템(사격 +15%) — 파츠를 먹은 「발동 전 수치」 의 15% 를 더하고, 그 몫엔 20% 를 다시 곱하지 않는다
+    const zero = rd('skills.json')['ウイングガンダムゼロ'].find(s => /ＺＥＲＯ/.test(s.name)).levels[0];
+    const withBeta = st([beta], null).total.shoot;
+    const zb = C.skillStatBonusOf([zero], () => st([beta], null).total);
+    const z = st([beta], zb).rawTotal.shoot;
+    ok('ZERO 시스템 몫은 20% 를 다시 받지 않는다 — ' + withBeta + ' + round(' + withBeta + ' × 15%) = ' + (withBeta + Math.round(withBeta * 0.15)),
+      z === withBeta + Math.round(withBeta * 0.15), { 나온값: z, 파츠만: withBeta, zb });
+    ok('ZERO 몫은 fromPct 로 따로 실린다', !!(zb && zb.fromPct && zb.fromPct.shoot === Math.round(withBeta * 0.15)), zb);
+  }
+}
+
 const ui = readUi(ROOT);
 const duel = fs.readFileSync(path.join(ROOT, 'src', 'duel.js'), 'utf8');
 const body = (src, name) => { const i = src.indexOf('function ' + name + '('); return i < 0 ? '' : src.slice(i, src.indexOf('\n  }', i)); };

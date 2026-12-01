@@ -614,12 +614,17 @@ function skillStatBonusOf(effects, bare) {
   const s = k => list.reduce((a, e) => a + (Number(e[k]) || 0), 0);
   let shoot = s('shoot'), melee = s('melee');
   const shootPct = s('shootPct'), meleePct = s('meleePct');
+  let pctShoot = 0, pctMelee = 0;
   if (shootPct || meleePct) {
     const b = (typeof bare === 'function' ? bare() : bare) || {};
-    shoot += Math.round((b.shoot || 0) * shootPct / 100);
-    melee += Math.round((b.meleeCorrection || 0) * meleePct / 100);
+    pctShoot = Math.round((b.shoot || 0) * shootPct / 100);
+    pctMelee = Math.round((b.meleeCorrection || 0) * meleePct / 100);
+    shoot += pctShoot; melee += pctMelee;
   }
   const out = {};
+  /* % 로 오른 몫(ZERO 시스템)만 따로 적어 둔다 — calcStats 가 「특수 강화 장치」 같은 % 파츠를 곱할 때 **이 몫만** 뺀다.
+     고정값 스킬(EXAM 「사격 +N」 등)은 파츠 % 를 받는다(사용자 확인 2026-12-01 — 「ZERO 시스템 수치만 반영 안 된다」). */
+  if (pctShoot || pctMelee) out.fromPct = { shoot: pctShoot, meleeCorrection: pctMelee };
   if (shoot) out.shoot = shoot;
   if (melee) out.meleeCorrection = melee;
   for (const [from, to] of [['armorRange', 'armorRange'], ['armorBeam', 'armorBeam'], ['armorMelee', 'armorMelee'],
@@ -1007,13 +1012,15 @@ function calcStats(ms, equipped, stage, expansion, partsByCat, fullstDefs, expLe
 
   // % 증가 파츠는 상한 적용 전 합계에 곱해진 뒤 다시 상한을 적용한다.
   //
-  // 다만 발동 스킬 몫(skillBonus)은 빼고 곱한다. ZERO 시스템처럼 「발동 전 수치의 15%」 인
-  // 스킬은 그 '발동 전 수치'가 이미 파츠 % 를 먹은 값이라, 그 결과에 파츠 % 를 또 곱하면
-  // 이중 적용이 된다. (윙건담제로 + 특수강화장치[Type-β]: 67 → 79 로 나오던 것이 정상은 77)
+  // 다만 **% 로 오른 스킬 몫(skillBonus.fromPct — ZERO 시스템)만** 빼고 곱한다. ZERO 시스템은 「발동 전 수치의 15%」 라
+  // 그 '발동 전 수치'가 이미 파츠 % 를 먹은 값이고, 결과에 파츠 % 를 또 곱하면 이중 적용이 된다
+  // (윙건담제로 + 특수강화장치[Type-β]: 67 → 79 로 나오던 것이 정상은 77).
+  // 고정값 스킬(EXAM 「사격 +N」 등)은 파츠 % 를 받는다 — 예전엔 스킬 몫을 통째로 빼서 그 몫이 20% 를 못 받았다
+  // (사용자 확인 2026-12-01 「ZERO 시스템 수치만 해당 파츠에 반영이 안 된다」).
   for (const [key, field] of Object.entries(PERCENT_FIELD)) {
     const pct = equipped.reduce((s, p) => s + (typeof p[field] === 'number' ? p[field] : 0), 0);
     if (pct <= 0) continue;
-    const sk = skillBonus[key] || 0;
+    const sk = (skill && skill.fromPct && skill.fromPct[key]) || 0;   // skillBonus 는 수치 칸만 옮겨 담아 fromPct 가 없다 — 넘겨받은 skill 에서
     const before = rawTotal[key] - sk;
     const after = Math.floor(before * (1 + pct / 100));
     partBonus[key] += after - before;
