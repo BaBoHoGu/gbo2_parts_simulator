@@ -190,20 +190,9 @@
    *  LV 구간은 「LV1～2」 의 끝(2)까지 읽는다(위 lvFits 는 「LV1～2」 를 LV1 이상으로 읽는다). */
   function srcHpGate(side, name) {
     if (!side.ms) return null;
-    const lv = msLv(side.ms);
-    const fits = t => {
-      const m = String(t || '').match(/LV\s*(\d+)\s*([～~])?\s*(?:LV\s*)?(\d+)?/i);
-      if (!m) return true;
-      const from = +m[1], to = m[3] ? +m[3] : (m[2] ? 99 : from);
-      return lv >= from && lv <= to;
-    };
-    const rows = (G.msSkills[baseName(side.ms.MS名)] || []).flatMap(g => g.skills || [])
-      .filter(s => s.name === name && fits(s.msLv));
-    for (const r of rows.reverse()) {
-      const g = C.hpGateOf((r.eff || '') + ' / ' + (r.desc || ''));
-      if (g && g.pct != null && (g.op === 'le' || g.op === 'lt')) return g;
-    }
-    return null;
+    // 판정은 core 한 곳(skillRowsHpGate) — 파츠 화면의 「현재 HP」 도 같은 것을 쓴다(2026-12-01)
+    const rows = (G.msSkills[baseName(side.ms.MS名)] || []).flatMap(g => g.skills || []).filter(s => s.name === name);
+    return C.skillRowsHpGate(rows, msLv(side.ms));
   }
   const CUT_RE = /(実弾|ビーム|格闘|射撃)?(?:属性)?(?:の)?(?:攻撃)?(?:から|による|で)?(?:受ける|被)ダメージ(?:を|が)?\s*(\d+)\s*[%％]\s*(?:軽減|減少|カット)/;
   function defSkillsDefault(side) {
@@ -369,7 +358,7 @@
   }
   /** 그 HP(%) 에서 켜진 방어 스킬 이름들. % 문턱이 있는 HP 조건 스킬은 HP 로만, 나머지는 손으로 켠 것. */
   // 한 방 크기 조건이 같이 붙은 것(hitCond — 나노라미네이트 등)은 HP 만으로 켜지 않는다 → 손으로 켠다
-  const pctGate = s => (s.hpGate && s.hpGate.pct != null && !s.hpGate.hitCond && !s.hpGate.andCond ? s.hpGate : null);
+  const pctGate = s => C.hpAutoGate(s.hpGate);   // 파츠 화면과 같은 판정(core 한 곳)
   function defsAt(side, pct) {
     const on = new Set();
     for (const s of HOOK.defSkills(side)) {

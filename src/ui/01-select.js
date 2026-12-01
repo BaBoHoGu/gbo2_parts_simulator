@@ -256,6 +256,7 @@
     state.locked.clear();
     state.detailPart = null;
     state.skillPicks.clear();
+    state.hp = 100;             // 현재 HP 도 새 기체는 만피부터(HP 조건 스킬이 이전 기체의 HP 로 켜지지 않게)
     // 방어 스킬 체크는 스킬 "이름"으로 저장돼 있어, 안 지우면 이름이 같은 스킬(데미지 컨트롤·
     // 마뉴버아머 등)이 다른 기체에서 저절로 켜진 채로 내구 지표·피탄 수치를 바꿔 버린다.
     state.staggerOn.clear();

@@ -343,8 +343,8 @@
 
   /** 버튼 라벨·색만 갱신한다 (메뉴는 다시 그리지 않아 체크 시 스크롤이 튀지 않는다). */
   function updateSkillButton() {
-    const n = state.skillPicks.size;
-    const box = $('#skillBox'), act = activeSkills();
+    const act = activeSkills(), n = act.length;   // HP 로 켜진 것까지 센다
+    const box = $('#skillBox');
     box.classList.toggle('on', n === 1);
     box.classList.toggle('multi', n > 1);
     $('#skillBtnText').textContent = n === 0 ? '스킬' : n === 1 ? act[0].nameKo : '스킬 ' + n + '개';
@@ -376,11 +376,24 @@
     menu.innerHTML = '';
     for (const { sk, i } of avail) {
       const s = skillSummary(sk);
+      /* HP 조건 — 「HP 가 근원」(대결과 같은 규칙, 2026-12-01).
+           · HP 로 켜지는 것(auto): 체크가 아니라 현재 HP 로 켜진다. 꺼져 있을 때 누르면 HP 를 문턱으로 옮긴다. 켜져 있으면 끌 수 없다.
+           · 직접 발동 + HP 조건(EXAM(N) 등): HP 가 조건 안일 때만 켤 수 있다. 밖이면 누르는 순간 HP 를 옮기고 켠다. */
+      const auto = buffAutoGate(sk);
+      const mg = !auto ? C.hpAutoGate(buffHpGate(sk)) : null;
+      const on = auto ? !!C.hpGateOn(auto, state.hp)
+        : state.skillPicks.has(i) && (!mg || !!C.hpGateOn(mg, state.hp));
       const item = el('label', 'skill-item');
       const cb = el('input');
       cb.type = 'checkbox';
-      cb.checked = state.skillPicks.has(i);
+      cb.checked = on;
+      cb.disabled = !!(auto && on);
+      if (auto) item.title = on ? '지금 HP(' + state.hp + '%)에서 켜져 있습니다 — 현재 HP 를 바꾸면 꺼집니다'
+        : '누르면 현재 HP 를 ' + C.hpGateTarget(auto) + '% 로 옮깁니다';
+      else if (mg && !C.hpGateOn(mg, state.hp)) item.title = '누르면 현재 HP 를 ' + C.hpGateTarget(mg) + '% 로 옮기고 켭니다';
       cb.onchange = () => {
+        if (auto) { setBuildHp(C.hpGateTarget(auto)); return; }
+        if (mg && cb.checked && !C.hpGateOn(mg, state.hp)) { state.skillPicks.add(i); setBuildHp(C.hpGateTarget(mg)); return; }
         cb.checked ? state.skillPicks.add(i) : state.skillPicks.delete(i);
         updateSkillButton();            // 메뉴는 그대로 두고 버튼·성능·무장만 갱신
         renderStats();
@@ -391,7 +404,10 @@
       tx.append(el('span', 'k', sk.nameKo));
       const v = el('span', 'v');
       v.append(el('b', '', s.num));
-      v.append(document.createTextNode('  ·  ' + s.how));
+      const g = auto || mg;
+      v.append(document.createTextNode('  ·  ' + (g
+        ? [skillDur(sk), hpGateTxt(g) + (auto ? '에서 자동' : '에서 직접 발동')].filter(Boolean).join(' · ')
+        : s.how)));
       tx.append(v);
       if (s.foe) tx.append(el('span', 'foe', s.foe));
       item.append(tx);

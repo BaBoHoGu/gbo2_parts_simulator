@@ -492,14 +492,23 @@
    *  누적치 감소(마뉴버·정지사격·헤비어택·활공 등)는 발동 상황이 배타적이라 동시에 못 쓴다
    *  → 하나만 적용(여럿 켜졌으면 감소가 가장 약한=값이 큰 쪽 보수적). 임계형(데미지컨트롤)은 상시. */
   // 체크한 스킬만 적용. 동시 발동 가능 여부는 사용자가 조건 라벨을 보고 판단(양립 불가한 건 안 켬).
-  function activeStaggerMods(ms, lv, sel, form) {
+  /** 이 방어 스킬이 지금 켜졌는가. HP 만으로 켜지는 것(hpAutoGate)은 hp(%) 로, 상시는 늘, 나머지는 체크로.
+   *  hp 가 null 이면(대결 — 자기 HP 로 미리 고른 Set 을 넘긴다) 체크만 본다. */
+  function defSkillOn(s, on, hp) {
+    if (s.cond === '상시') return true;
+    const g = hp != null ? C.hpAutoGate(s.hpGate) : null;
+    return g ? !!C.hpGateOn(g, hp) : on.has(s.name);
+  }
+  function activeStaggerMods(ms, lv, sel, form, hpPct) {
     const on = sel || state.staggerOn;
+    // 파츠 화면(sel 없음)은 state.hp 로 HP 조건 스킬을 켠다. 대결은 sel 에 이미 HP 로 고른 것을 넘긴다
+    const hp = hpPct != null ? hpPct : (sel ? null : state.hp);
     const skills = staggerSkillsOf(ms, lv, form);
     let mult = 1, threshold = 100; const cuts = [], mults = [];
     for (const s of skills) {
       // 상시 발동(데미지 컨트롤 등)은 체크와 무관하게 늘 걸린다 —
       // 끌 수 있게 두면 안 켠 채로 낮은 수치를 읽고 그것이 맞는 줄 안다.
-      if (s.cond !== '상시' && !on.has(s.name)) continue;
+      if (!defSkillOn(s, on, hp)) continue;
       if (s.mult < 1) { mult *= s.mult; mults.push(s.mult); }   // 감소 배수
       if (s.threshold != null) threshold = Math.max(threshold, s.threshold);
       cuts.push(...s.cuts.map(c => ({ ...c, from: s.name })));   // 어느 스킬 몫인지 남긴다(완충재 강화 판정용)
@@ -682,13 +691,14 @@
     const lv = opt.lv != null ? opt.lv : (state.ms ? msLevel(state.ms) : 1);
     const cuts = partDamageCuts(C.partsAt(equipped, state.lateMode), lv);   // 「4분 경과」 시점(교육형)
     /* opt.form — 대결은 쪽마다 모드가 다르다. 안 넘기면 앱 화면의 state.form 을 따라가 버렸다(2026-10-15) */
-    if (opt.skillMs) cuts.push(...boostBufferCuts(activeStaggerMods(opt.skillMs, lv, opt.skills, opt.form).cuts, equipped));
+    /* opt.hpPct — 그 HP(%) 에서 켜진 HP 조건 스킬로 센다(내구 지표를 구간별로 셀 때). 없으면 화면의 state.hp */
+    if (opt.skillMs) cuts.push(...boostBufferCuts(activeStaggerMods(opt.skillMs, lv, opt.skills, opt.form, opt.hpPct).cuts, equipped));
     if (opt.weapon) cuts.push(...conditionalPartCuts(equipped, opt.weapon));
     /* 켠 버프 스킬의 불이익 「被ダメージ＋N%」(사이코뮤 시스템 폭주) — 음수 경감으로 접는다(내구 지표가 그만큼 준다).
        opt.buffEffects 가 없으면 앱 화면의 스킬 체크(지금 기체일 때만)를 쓴다. 대결은 쪽마다 켠 것을 넘긴다.
        「高速移動中」 에만 붙는 것은 조건이라 넣지 않는다(모르는 조건은 상시가 아니다). */
     const effs = opt.buffEffects
-      || (opt.skillMs && opt.skillMs === state.ms ? activeSkills().map(skillLevel) : []);
+      || (opt.skillMs && opt.skillMs === state.ms ? activeSkills(opt.hpPct).map(skillLevel) : []);
     for (const e of effs) if (e && e.dmgTaken) cuts.push({ scope: 'all', pct: -e.dmgTaken, from: '버프 스킬 불이익' });
     return cuts;
   }
@@ -712,6 +722,65 @@
    */
   const enduranceOf = (total, attr, cuts) =>
     Math.round(durabilityOf(total, ARMOR_KEY[attr] || 'armorRange') / staggerDmgFactor(cuts, attr));
+
+  /**
+   * 내구 지표를 **HP 구간별로** 센다(2026-12-01). HP 조건 스킬은 문턱 아래(또는 위)에서만 걸리는데, 한 값으로 세면
+   * 「HP 50% 이하 −30%」 를 HP 전체에 건 것이 되어 지표가 부풀었다. 시작 HP 에서 0 까지를 문턱마다 끊고(core.hpBands),
+   * 구간마다 그때 켜진 경감으로 실효 HP 를 더한다. HP 조건 스킬이 없고 시작이 100 이면 enduranceOf 와 똑같다.
+   *   opt — damageCutsOf 와 같다 + startPct(기본 state.hp)
+   * @returns {{value:number, cut:number, start:number, bands:Array<{hi,lo,cut}>}}  cut = 구간을 합친 평균 피해 감소 %
+   */
+  function enduranceSpan(total, attr, equipped, opt = {}) {
+    return enduranceSpans(total, equipped, opt, [attr])[attr];
+  }
+  /** 이 기체(LV·모드)에서 HP 만으로 켜지는 문턱들 — 구성과 무관해 기체마다 한 번만 읽는다(자동 구성이 후보마다 부른다). */
+  const spanGateCache = new Map();
+  /** @returns {{gates: Array, buff: boolean}}  buff — HP 로 켜고 꺼지는 버프가 있다(그러면 구간마다 성능 합계도 다시 잰다) */
+  function spanGatesOf(ms, lv, form) {
+    const mine = ms === state.ms;
+    const key = ms.MS名 + '|' + lv + '|' + (form || state.form) + '|' + mine;
+    if (spanGateCache.has(key)) return spanGateCache.get(key);
+    const gates = [];
+    for (const s of staggerSkillsOf(ms, lv, form)) { const g = C.hpAutoGate(s.hpGate); if (g) gates.push(g); }
+    let buff = false;
+    if (mine) for (const sk of msBuffSkills()) {
+      // HP 로 켜지는 것 + 직접 발동인데 HP 조건이 붙은 것(고른 경우 그 문턱에서 켜지고 꺼진다)
+      const g = buffAutoGate(sk) || (sk.manual ? C.hpAutoGate(buffHpGate(sk)) : null);
+      if (g) { gates.push(g); buff = true; }
+    }
+    const r = { gates, buff };
+    spanGateCache.set(key, r);
+    return r;
+  }
+  /** enduranceSpan 을 여러 속성에 한 번에 — 구간마다 경감 목록은 한 번만 만든다. @returns {[attr]: {value, cut, start, bands}} */
+  function enduranceSpans(total, equipped, opt = {}, attrs = DURA_ATTRS.map(a => a[0])) {
+    const start = opt.startPct != null ? opt.startPct : state.hp;
+    const lv = opt.lv != null ? opt.lv : (state.ms ? msLevel(state.ms) : 1);
+    // 대결처럼 켠 것(opt.skills)을 넘기면 그 Set 이 근원이다 — HP 구간을 나누지 않는다
+    const sg = opt.skillMs && !opt.skills ? spanGatesOf(opt.skillMs, lv, opt.form) : { gates: [], buff: false };
+    /* HP 로 켜지는 버프에 내성·HP 가 붙은 것(바이오센서 「HP 50% 이하 내성 +15」 21건)이 있으면 구간마다 성능 합계도 그 HP 로 다시 잰다.
+       현재 HP 의 합계 하나로 세면 만피에서 셀 때 50% 이하 구간에 +15 가 빠졌다(2026-12-01 리뷰). 없으면 넘겨받은 total 그대로(빠르다). */
+    const perBand = sg.buff && opt.skillMs === state.ms;
+    // 켠 것(opt.skills)을 넘겼으면 HP 를 넘기지 않는다 — 넘기면 그 Set 대신 구간 HP 로 켜고 꺼 버린다(만들다 잰 실수)
+    const bands = C.hpBands(start, sg.gates).map(b => ({ ...b,
+      cuts: damageCutsOf(equipped, opt.skills ? opt : { ...opt, hpPct: b.mid }),
+      total: perBand ? statsWith(equipped, skillStatBonus(b.mid, equipped)).total : total }));
+    const out = {};
+    for (const attr of attrs) {
+      let sum = 0, sumF = 0;
+      const bs = bands.map(b => {
+        const f = staggerDmgFactor(b.cuts, attr);
+        // 실효 HP = 그 구간이 차지하는 최대 HP 몫 ÷ (1 − 내성) ÷ 경감 — durabilityOf 가 HP ÷ (1 − 내성) 을 준다
+        sum += (b.hi - b.lo) / 100 * durabilityOf(b.total, ARMOR_KEY[attr] || 'armorRange') / f;
+        sumF += (b.hi - b.lo) / 100 / f;
+        return { hi: b.hi, lo: b.lo, cut: f < 1 ? Math.round((1 - f) * 100) : (f > 1 ? -Math.round((f - 1) * 100) : 0) };
+      });
+      // 태그의 「피해 −N%」 는 경감만의 평균(내성 변화는 값에만 든다)
+      const avgF = sumF > 0 ? (start / 100) / sumF : 1;
+      out[attr] = { value: Math.round(sum), cut: avgF < 1 ? Math.round((1 - avgF) * 100) : 0, start, bands: bs };
+    }
+    return out;
+  }
 
   /** 화면에 함께 적는 「피해 -N%」 — 경감이 없으면 0. */
   const cutPctOf = (cuts, attr) => {
@@ -789,6 +858,9 @@
     applyWeaponFold();
   }
 
+  /** HP 문턱을 글로 — 「HP 50% 이하」 */
+  const hpGateTxt = g => 'HP ' + g.pct + '% ' + ({ le: '이하', lt: '미만', ge: '이상', gt: '초과' }[g.op] || '');
+
   /** 누적치 스킬 체크박스 묶음 (내구 지표·피탄 시뮬 공통). onChange 는 상태 반영 후 콜백.
    *  각 스킬의 발동 조건을 라벨로 보여 주고, 동시 발동 가능한 것만 사용자가 자유롭게 체크한다. */
   function staggerCheckList(ms, lv, onChange, sel, form) {
@@ -798,11 +870,20 @@
     if (skills.length > 1) wrap.append(el('span', 'stg-hint', '※ 동시에 발동 가능한 조건만 체크하세요'));
     for (const s of skills) {
       const always = s.cond === '상시';       // 늘 걸리는 것은 선택지가 아니다
-      const lab = el('label', 'stg-chk' + (always || on.has(s.name) ? ' on' : '') + (always ? ' locked' : ''));
-      lab.title = always ? '상시 발동 — 늘 반영됩니다' : s.cond + ' 발동';
-      const box = el('input'); box.type = 'checkbox'; box.checked = always || on.has(s.name);
-      box.disabled = always;
-      box.onchange = () => { box.checked ? on.add(s.name) : on.delete(s.name); onChange(); };
+      /* 파츠 화면(sel 없음)의 HP 조건 스킬 — 체크가 아니라 「현재 HP」 로 켜진다(대결과 같은 규칙, 2026-12-01).
+         꺼져 있을 때 누르면 HP 를 그 문턱으로 옮긴다. 켜져 있으면 끌 수 없다 — HP 를 바꿔야 꺼진다. */
+      const gate = !sel ? C.hpAutoGate(s.hpGate) : null;
+      const isOn = always || (gate ? !!C.hpGateOn(gate, state.hp) : on.has(s.name));
+      const lab = el('label', 'stg-chk' + (isOn ? ' on' : '') + (always || (gate && isOn) ? ' locked' : '') + (gate ? ' hp-auto' : ''));
+      lab.title = always ? '상시 발동 — 늘 반영됩니다'
+        : gate ? (isOn ? '지금 HP(' + state.hp + '%)에서 켜져 있습니다 — 현재 HP 를 바꾸면 꺼집니다'
+          : '누르면 현재 HP 를 ' + C.hpGateTarget(gate) + '% 로 옮깁니다')
+        : s.cond + ' 발동';
+      const box = el('input'); box.type = 'checkbox'; box.checked = isOn;
+      box.disabled = always || (gate && isOn);
+      box.onchange = gate
+        ? () => setBuildHp(C.hpGateTarget(gate))
+        : () => { box.checked ? on.add(s.name) : on.delete(s.name); onChange(); };
       const tags = [];
       if (s.threshold != null) tags.push(`임계 ${s.threshold}%`);
       if (s.mult < 1) tags.push(`누적 ×${+s.mult.toFixed(3)}`);
@@ -814,7 +895,7 @@
       if (byCat.length) lab.title += '\n상대 병과가 붙은 경감은 대결에서만 셉니다';
       lab.append(box, el('span', 'stg-nm', s.ko),
         el('span', 'stg-tag', tags.join(' · ')),
-        el('span', 'stg-cond', s.cond));
+        el('span', 'stg-cond', gate ? hpGateTxt(gate) + '에서 자동' : s.cond));
       wrap.append(lab);
     }
     return { wrap, count: skills.length };
@@ -840,6 +921,10 @@
     locked: new Set(),
     banned: new Set(),      // 기본 제외한 파츠 — 영구 저장, 우클릭·모달로 토글, 모든 기체 공통
     staggerOn: new Set(),   // 켜 둔 누적치(스태거) 스킬 이름 — 내구 지표·피탄 시뮬 공통
+    /* 현재 HP(%) — 「HP 가 근원, 스킬은 HP 를 따른다」 (대결과 같은 규칙, 2026-12-01).
+       HP 조건 스킬(% 문턱 · 다른 조건 없음)은 공격·방어 모두 체크가 아니라 이 값으로 켜진다. 내구 지표는 여기서 0 까지 센다.
+       기체를 바꾸면 100 으로 돌아간다. 저장 · 공유 구성에는 싣지 않는다(구성이 아니라 상황이다). */
+    hp: 100,
     /* 「작전 개시 4분 경과」 — 그때 효과가 **바뀌는** 파츠를 어느 쪽으로 볼지.
        거짓이면 초반(이동), 참이면 4분 뒤(보정). 기본은 거짓이다 — 경기는 거기서 시작한다. */
     lateMode: false,
@@ -1170,10 +1255,37 @@
   /** 현재 기체가 가진 버프 스킬 목록. */
   const msBuffSkills = () => (state.ms && skillData[baseName(state.ms.MS名)]) || [];
 
-  /** 지금 발동시킨 스킬들. */
-  function activeSkills() {
-    const list = msBuffSkills();
-    return [...state.skillPicks].sort((a, b) => a - b).map(i => list[i]).filter(Boolean);
+  /** 버프 스킬의 HP 문턱 — 대결과 같은 규칙(core.skillRowsHpGate · 추출기의 hp 로 물러섬).
+   *  「HP 50%以下でカウンターが成立した場合」 처럼 다른 동작이 같이 필요한 것(hpAnd)은 문턱이 없는 것으로 본다(손으로 켠다). */
+  const buffGateCache = new Map();   // 기체(LV 포함)·스킬마다 한 번만 읽는다 — 무장 표가 칸마다 부른다
+  function buffHpGate(sk) {
+    if (!sk || !state.ms || sk.hpAnd) return null;
+    const key = state.ms.MS名 + '|' + sk.name;
+    if (buffGateCache.has(key)) return buffGateCache.get(key);
+    const e = skillLevel(sk) || {};
+    const pct = e.hp || sk.hp;
+    let g = null;
+    if (pct) {
+      const rows = (msSkillsData[baseName(state.ms.MS名)] || []).flatMap(x => x.skills || []).filter(s => s.name === sk.name);
+      g = C.skillRowsHpGate(rows, msLevel(state.ms)) || { op: 'le', pct };
+    }
+    buffGateCache.set(key, g);
+    return g;
+  }
+  /** HP **만으로** 켜지는 버프인가(직접 발동이 아닌 것) — 그 문턱. */
+  const buffAutoGate = sk => (sk && !sk.manual ? C.hpAutoGate(buffHpGate(sk)) : null);
+
+  /** 지금 발동시킨 스킬들 — 그 HP(%) 에서(기본 state.hp).
+   *  HP 로 켜지는 것은 HP 로만, 직접 발동인데 HP 조건이 붙은 것은 「골랐고 조건 안」 일 때, 나머지는 고른 것(대결의 buffsAt 와 같은 규칙). */
+  function activeSkills(hp) {
+    const h = hp != null ? hp : state.hp;
+    return msBuffSkills().filter((sk, i) => {
+      const auto = buffAutoGate(sk);
+      if (auto) return !!C.hpGateOn(auto, h);
+      if (!state.skillPicks.has(i)) return false;
+      const g = buffHpGate(sk);
+      return !g || g.pct == null || !!C.hpGateOn(g, h);
+    });
   }
 
   /**
@@ -1243,13 +1355,38 @@
    * 사격/격투 보정 % (ZERO 시스템)는 스킬을 뺀 총보정에 곱해 정수로 더한다.
    * (ZERO 는 상한도 올리지만 그 폭이 위키에 없어, 여기서는 통상 상한을 그대로 둔다)
    */
-  function skillStatBonus() {
+  function skillStatBonus(hp, equipped) {
     // 셈은 core.skillStatBonusOf 한 곳 — 대결도 같은 함수를 쓴다. 방어·기동·HP 버프(바이오센서 등)도 거기서 더한다.
-    return C.skillStatBonusOf(activeSkills().map(skillLevel), () => stats(null).total);
+    // hp — 그 HP(%) 에서 켜진 버프로(내구 지표를 구간별로 셀 때. 바이오센서 「HP 50% 이하 내성 +15」). equipped — 그 파츠로(자동 구성 후보)
+    return C.skillStatBonusOf(activeSkills(hp).map(skillLevel), () => statsWith(equipped || state.equipped, null).total);
   }
+  /** 파츠를 바꿔 잰 성능(stats 와 같은 셈) — 자동 구성 후보처럼 화면에 낀 것과 다른 파츠로 잴 때 */
+  const statsWith = (equipped, skill) =>
+    C.calcStats(state.ms, equipped, state.stage, state.expansion, partsByCat, fullst,
+      state.expLevel, state.form, skill, wantWeaponLv(), state.lateMode);
 
   /** 스킬 몫을 칠할 클래스 — 하나면 보라, 겹쳐 발동하면 청록. */
-  const skillCls = () => (state.skillPicks.size > 1 ? ' multi' : '');
+  const skillCls = () => (activeSkills().length > 1 ? ' multi' : '');   // HP 로 켜진 것까지 센다
+
+  /** 파츠 화면의 현재 HP 를 바꾼다(1~100 정수) — HP 조건 스킬이 따라 켜지고 꺼진다. 스킬 메뉴 · 성능 · 무장만 다시 그린다. */
+  function setBuildHp(v) {
+    const n = Math.max(1, Math.min(100, Math.round(Number(v) || 100)));
+    if (n === state.hp) return;
+    state.hp = n;
+    renderSkillControls();
+    renderStats();
+    renderWeapons();
+  }
+  /** 이 기체(지금 LV·모드)에서 HP 만으로 켜지는 스킬들 — [{ko, gate, kind:'buff'|'def'}]. HP 칸 · 단추 눈금에 쓴다. */
+  function buildHpGates() {
+    if (!state.ms) return [];
+    const out = [];
+    for (const sk of msBuffSkills()) { const g = buffAutoGate(sk); if (g && skillLevel(sk)) out.push({ name: sk.name, ko: sk.nameKo || sk.name, gate: g, kind: 'buff' }); }
+    /* 직접 발동인데 HP 조건이 붙은 버프(EXAM(N) 「HP 80%以下」 등)도 HP 칸이 있어야 켤 수 있다 */
+    for (const sk of msBuffSkills()) { const g = sk.manual ? C.hpAutoGate(buffHpGate(sk)) : null; if (g && skillLevel(sk)) out.push({ name: sk.name, ko: sk.nameKo || sk.name, gate: g, kind: 'manual' }); }
+    for (const s of staggerSkillsOf(state.ms, msLevel(state.ms))) { const g = C.hpAutoGate(s.hpGate); if (g) out.push({ name: s.name, ko: s.ko, gate: g, kind: 'def' }); }
+    return out;
+  }
 
   const stats = (skill = skillStatBonus()) =>
     C.calcStats(state.ms, state.equipped, state.stage, state.expansion, partsByCat, fullst,

@@ -1530,6 +1530,18 @@ body.plan-dragging .plan-drop { border-color: var(--dim); }
 .dura-k { font-size: var(--fs-xs); color: var(--dim); }
 .dura-v { font-size: var(--fs-lg); font-weight: 700; color: var(--info); }
 .dura-up { font-size: var(--fs-xs); font-weight: 700; color: var(--ok); margin-left: 3px; }  /* 방어 스킬 반영 상승률 */
+/* 현재 HP — HP 조건 스킬이 이 값으로 켜진다(대결의 「현재 HP」 와 같은 모양, 2026-12-01) */
+.hp-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.hp-in { width: 58px; text-align: right; padding: 3px 6px; font-size: var(--fs-sm); font-variant-numeric: tabular-nums;
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; }
+.hp-unit { color: var(--muted); font-size: var(--fs-sm); margin-right: 4px; }
+.hp-b { min-height: 26px; padding: 2px 9px; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; cursor: pointer;
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 999px; }
+@media (hover: hover) { .hp-b:hover { border-color: var(--accent); } }
+.hp-b.on { border-color: var(--accent); color: var(--accent); background: var(--acc-glow-08); }
+@media (pointer: coarse) { .hp-b { min-height: 32px; } }
+/* HP 로 저절로 켜지는 칸 — 손으로 켜는 것과 모양을 가른다(대결 칩과 같은 점선). 스킬 메뉴는 테두리가 없어 글(「…에서 자동」)로 가른다 */
+.stg-chk.hp-auto { border-style: dashed; }
 .dura-up.down { color: var(--bad); }  /* 감소(특화 프로그램 반대 속성 등) */
 .stg-head { margin-top: 2px;
   /* ↓ 뒤에 따로 있던 「.stg-head」 블록(CSS 4번에서 합침) */

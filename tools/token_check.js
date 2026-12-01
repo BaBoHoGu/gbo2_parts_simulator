@@ -307,15 +307,19 @@ const ok = (label, cond, extra) => {
     }).filter(Boolean);
   };
   const DAY = 86400000;
-  let expected = null;                       // 오늘이 든 덩이의 머리글
+  /* 오늘이 든 덩이 — **여럿일 수 있다.** 달 경계의 주(11/25~12/1)는 11월 덩이의 마지막 눈금이면서 12월 덩이의 첫 눈금이다.
+     처음 찾은 덩이 하나만 정답으로 삼았더니 2026-12-01 에 「11월이어야 한다」 며 물었다(앱은 12월 덩이에 한 번 — 위 9/30 과 같은 규칙).
+     그래서 「오늘이 든 덩이 가운데 **한 곳에만**」 을 잰다. */
+  const holds = [];
   for (const b of blocks) {
     const d = weekDates(b.weeks);
     if (!d.length) continue;
-    if (midnight >= d[0] && midnight < d[d.length - 1] + 7 * DAY) { expected = b.head; break; }
+    if (midnight >= d[0] && midnight < d[d.length - 1] + 7 * DAY) holds.push(b.head);
   }
+  const expected = holds.length ? holds.join(' 또는 ') : null;
   const marked = blocks.filter(b => b.today).map(b => b.head);
   ok('오늘 표시는 오늘이 든 주 눈금에만 나온다',
-    marked.length === (expected ? 1 : 0) && (!expected || marked[0] === expected),
+    marked.length === (holds.length ? 1 : 0) && (!holds.length || holds.includes(marked[0])),
     { 오늘: now.toDateString(), 있어야할곳: expected || '(없음)', 실제로있는곳: marked,
       덩이: blocks.map(b => b.head + ' [' + b.weeks.join(' ') + ']') });
 

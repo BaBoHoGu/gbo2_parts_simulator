@@ -268,6 +268,44 @@ function hpGateOn(gate, pct) {
   const v = gate.pct;
   return gate.op === 'le' ? pct <= v : gate.op === 'lt' ? pct < v : gate.op === 'ge' ? pct >= v : pct > v;
 }
+/** HP **만으로** 켜지는 문턱인가 — % 문턱이고, 한 방 크기(hitCond)·다른 동작(andCond) 조건이 같이 붙지 않은 것.
+ *  그 밖의 것(절대값 「HP 1000 以上」 · 나노라미네이트 · 레이즈 카운터 …)은 HP 만 보고 켜면 거짓이라 손으로 켠다.
+ *  대결과 파츠 화면이 이 한 줄을 같이 쓴다(2026-12-01 — 파츠 화면에도 「현재 HP」). */
+function hpAutoGate(g) {
+  return g && g.pct != null && !g.hitCond && !g.andCond ? g : null;
+}
+/**
+ * 버프 스킬의 HP 문턱 — **그 기체 LV 의 원문 줄**에서 읽는다. rows = 이름이 같은 스킬 원문 줄들 [{msLv, eff, desc}].
+ * 원문이 LV 마다 문턱을 바꾼다(데스티니 최대 가동(S) LV1 50% · LV2～ 80% 등). 「LV1～2」 는 끝(2)까지 읽는다.
+ * 以下·未満 꼴만 돌려준다(버프는 낮은 HP 에서 켜진다). 못 읽으면 null — 부르는 쪽이 추출기의 hp 값으로 물러선다.
+ */
+function skillRowsHpGate(rows, lv) {
+  const fits = t => {
+    const m = String(t || '').match(/LV\s*(\d+)\s*([～~])?\s*(?:LV\s*)?(\d+)?/i);
+    if (!m) return true;
+    const from = +m[1], to = m[3] ? +m[3] : (m[2] ? 99 : from);
+    return lv >= from && lv <= to;
+  };
+  for (const r of (rows || []).filter(r => fits(r.msLv)).reverse()) {
+    const g = hpGateOf((r.eff || '') + ' / ' + (r.desc || ''));
+    if (g && g.pct != null && (g.op === 'le' || g.op === 'lt')) return g;
+  }
+  return null;
+}
+/**
+ * 시작 HP(%) 에서 0 까지를 **문턱마다 끊은 구간** — [{hi, lo, mid}] (% 단위, 높은 쪽부터).
+ * 한 구간 안에서는 켜진 HP 조건 스킬이 같다 — 부르는 쪽이 mid 의 HP 로 그 구간의 셈을 한다.
+ * 내구 지표처럼 HP 를 연속으로 다 쓰는 셈에 쓴다(방아쇠를 세는 hpPhaseSteps 의 연속판 — 둘 다 같은 문턱을 본다).
+ */
+function hpBands(startPct, gates) {
+  const top = Math.min(100, Math.max(0, Number(startPct) || 0));
+  if (!(top > 0)) return [];
+  const cut = [...new Set((gates || []).filter(g => g && g.pct != null).map(g => g.pct))]
+    .filter(v => v > 0 && v < top).sort((a, b) => b - a);
+  const pts = [top, ...cut, 0], out = [];
+  for (let i = 0; i < pts.length - 1; i++) out.push({ hi: pts[i], lo: pts[i + 1], mid: (pts[i] + pts[i + 1]) / 2 });
+  return out;
+}
 /** 문턱을 만족시키는 가장 가까운 HP(%) — 「칩을 누르면 HP 를 그리로 옮긴다」 에 쓴다. 정수 %. */
 function hpGateTarget(gate) {
   if (!gate || gate.pct == null) return null;
@@ -1168,7 +1206,7 @@ const GBO2Core = {
   CATEGORY_ALL, EXPANSION_NONE,
   zeroStats, msLevel, skillStatBonusOf, getBaseStats, initializeLimits, hasTransform, TRANSFORM_FIELD,
   calcSlots, calcStats, checkEquip, conflictsWithMovement, categoryRestricted, categoryOfPart,
-  durabilityOf, ARMOR_KEY_OF, partDamageCuts, partHitCuts, applyHitCuts, hpGateOf, hpGateOn, HP_AND_RE, hpGateTarget, hpPhaseSteps, barrierOf, barrierBlocks, barrierShots, staggerDmgFactor, cutApplies,
+  durabilityOf, ARMOR_KEY_OF, partDamageCuts, partHitCuts, applyHitCuts, hpGateOf, hpGateOn, HP_AND_RE, hpGateTarget, hpPhaseSteps, hpAutoGate, skillRowsHpGate, hpBands, barrierOf, barrierBlocks, barrierShots, staggerDmgFactor, cutApplies,
   THRUSTER_TBL, THR_RECOVER, isTankMs, thrusterCol, thrusterPartFx, boostSecOf, boostSecFrom,
   expansionShieldHp,
   effectConflict, partBase, MS_RENAMED, msRenamed

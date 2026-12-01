@@ -1126,6 +1126,10 @@
       return { builds: loadBuilds().map(b => b.ms), plan: planItems.map(x => x.ms), fav: [...state.favorites], recent: [...state.recent] };
     },
     msData: () => msData,
+    /* 파츠 화면의 현재 HP(2026-12-01) — 지금 HP · 이 기체의 HP 문턱 · HP 로 켜진 버프 · 구간별 내구 지표(hpbuild_check) */
+    buildHp: () => ({ hp: state.hp, gates: buildHpGates(), buffs: activeSkills().map(s => s.name), total: state.ms ? stats().total : null,
+      spans: state.ms ? enduranceSpans(stats().total, state.equipped, { skillMs: state.ms }) : null }),
+    enduranceSpans,
     msLevel,
     // foeArmorOf 는 지금 고른 기체를 본다 — 게이트가 기체를 바꿔 가며 훑으려고 연다.
     setMs: m => { state.ms = m; },

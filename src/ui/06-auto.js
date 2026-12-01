@@ -17,6 +17,9 @@
       const mul = (1 + atkB[key] / 100) * skillDmgPctList(key).reduce((m, p) => m * (1 + p / 100), 1);
       return Math.round(((1 + corr / 100) * mul - 1) * 100);
     };
+    /* HP 조건 스킬(2026-12-01) — 자동 구성은 「지금 켠 스킬」 로 잰다(skill: skillStatBonus() · 공격 지표가 그렇다).
+       그래서 dur*(내성 단위 · 한 순간의 값)는 total 과 같이 **현재 HP** 에서 켜진 경감으로 센다 — 둘을 다른 HP 로 재면 섞인다.
+       ehp*(N발 버티기 — 실효 HP)는 **만피에서 0 까지** HP 조건 구간별로 센다(enduranceSpans, 화면과 같은 함수). 버티기는 만피부터다. */
     const cuts = damageCutsOf(equipped, { lv, skillMs: state.ms });
     // 내구 지표 = 실효 내성(armor 단위). 내성값과 피해경감 %를 합쳐 "체감 내성"으로 환산한다.
     // 예: armor 40 + 피해경감 10% → 100×(1 − 0.6×0.9) = 46. 목표 '50'을 armor처럼 지정.
@@ -33,12 +36,12 @@
     // 장갑(−15%)이 목표 달성에 한 푼도 기여하지 않아, 정작 그 파츠를 뽑으라고 만든 기능이
     // 그 파츠를 뽑지 않았다.
     // dur* 는 무장을 특정하지 않는 지표라 그대로 둔다 — 조건부 경감은 ehp* 축에만 넣는다.
-    const ehpCuts = goalWeapon ? [...cuts, ...conditionalPartCuts(equipped, goalWeapon)] : cuts;
+    const ehpOpt = { lv, skillMs: state.ms, startPct: 100, ...(goalWeapon ? { weapon: goalWeapon } : {}) };
+    const ehp = enduranceSpans(total, equipped, ehpOpt);
     return {
       effShoot: eff(total.shoot, 'shoot'), effMelee: eff(total.meleeCorrection, 'melee'),
       durSolid: dur('armorRange', 'solid'), durBeam: dur('armorBeam', 'beam'), durMelee: dur('armorMelee', 'melee'),
-      ehpSolid: enduranceOf(total, 'solid', ehpCuts), ehpBeam: enduranceOf(total, 'beam', ehpCuts),
-      ehpMelee: enduranceOf(total, 'melee', ehpCuts)
+      ehpSolid: ehp.solid.value, ehpBeam: ehp.beam.value, ehpMelee: ehp.melee.value
     };
   }
 

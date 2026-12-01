@@ -221,6 +221,7 @@
     state.form = 'normal';
     state.openWeapons = [];
     state.skillPicks.clear();
+    state.hp = 100;             // 불러온 구성은 만피부터 — 현재 HP 는 구성이 아니라 상황이다
     state.staggerOn.clear();    // 불러온 구성도 방어 스킬 체크는 새로 시작한다(이전 기체 것이 남지 않게)
     // 주무장 LV 는 **구성이 들고 있을 때만** 물려받는다. 공유·갤러리 구성에는 이 값이
     // 아예 없어서(serialize 가 안 싣는다) null 로 떨어진다 — 안 그러면 남이 올린 구성을

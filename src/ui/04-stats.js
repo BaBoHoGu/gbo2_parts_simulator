@@ -90,19 +90,49 @@
     }
     body.append(atk);
 
-    // 내구 지표 — 스탯 행들과 같은 흐름(마지막 행). 체크한 방어 스킬(피해경감)만큼 실효 HP 가 오른다.
-    const duraCuts = damageCutsOf(state.equipped, { lv, skillMs: state.ms });
+    /* 현재 HP — HP 조건 스킬(공격·방어)은 체크가 아니라 이 값으로 켜진다(대결과 같은 규칙, 2026-12-01).
+       그런 스킬이 없는 기체에는 내지 않는다(아무 일도 안 하는 손잡이가 된다). 단추는 100 과 이 기체 스킬의 문턱만. */
+    const hpGates = buildHpGates();
+    if (hpGates.length || state.hp !== 100) {
+      const hpRow = el('div', 'dura-row hp-row');
+      hpRow.append(el('span', 'dura-lb', '현재 HP'));
+      const box = el('span', 'hp-ctl');
+      const inp = el('input', 'hp-in');
+      inp.type = 'number'; inp.min = '1'; inp.max = '100'; inp.step = '1'; inp.value = String(state.hp);
+      inp.setAttribute('aria-label', '현재 HP 퍼센트');
+      // 범위 밖·빈칸은 1~100 으로 잘린다. 잘린 값이 지금 HP 와 같으면 다시 그리지 않으므로 칸을 직접 되돌린다(「150」 이 남지 않게)
+      inp.onchange = () => { setBuildHp(inp.value); inp.value = String(state.hp); };
+      box.append(inp, el('span', 'hp-unit', '%'));
+      const marks = [100, ...new Set(hpGates.map(g => C.hpGateTarget(g.gate)).filter(v => v != null && v < 100))].sort((a, b) => b - a);
+      for (const v of marks) {
+        const b = el('button', 'hp-b' + (state.hp === v ? ' on' : ''), v + '%');
+        b.type = 'button';
+        const who = hpGates.filter(g => C.hpGateTarget(g.gate) === v).map(g => g.ko);
+        b.title = who.length ? [...new Set(who)].join(' · ') + ' 의 조건' : '만피';
+        b.onclick = () => setBuildHp(v);
+        box.append(b);
+      }
+      hpRow.append(box);
+      body.append(hpRow);
+    }
+
+    /* 내구 지표 — 스탯 행들과 같은 흐름(마지막 행). 켜진 방어 스킬(피해경감)만큼 실효 HP 가 오른다.
+       **현재 HP 에서 0 까지, HP 조건 스킬의 문턱마다 구간을 나눠** 센다(enduranceSpan) — 「HP 50% 이하 −30%」 가
+       HP 전체에 걸린 것으로 세어 지표가 부풀던 것(2026-12-01). */
     const du = el('div', 'dura-row');
-    du.append(el('span', 'dura-lb', '내구 지표'));
+    du.append(el('span', 'dura-lb', state.hp === 100 ? '내구 지표' : '내구 지표 (HP ' + state.hp + '%부터)'));
+    const spans = enduranceSpans(r.total, state.equipped, { lv, skillMs: state.ms });
     for (const [dattr, label] of DURA_ATTRS) {
+      const sp = spans[dattr];
       const cell = el('span', 'dura-cell');
       cell.append(el('span', 'dura-k', label));
-      cell.append(el('span', 'dura-v', enduranceOf(r.total, dattr, duraCuts).toLocaleString()));
-      const pctCut = cutPctOf(duraCuts, dattr);
-      if (pctCut) {
-        // 태그는 실효HP 상승률이 아니라 '피해 감소율'(파츠·스킬의 실제 경감)을 보여 준다.
-        const cut = el('span', 'dura-up', '피해 -' + pctCut + '%');
-        cut.title = `실효 HP ×${(1 / staggerDmgFactor(duraCuts, dattr)).toFixed(3)} (피해 ${pctCut}% 경감)`;
+      cell.append(el('span', 'dura-v', sp.value.toLocaleString()));
+      if (sp.cut) {
+        // 태그는 실효HP 상승률이 아니라 '피해 감소율'(파츠·스킬의 실제 경감)을 보여 준다. 구간이 갈리면 평균이다.
+        const cut = el('span', 'dura-up', '피해 -' + sp.cut + '%');
+        cut.title = sp.bands.length > 1
+          ? 'HP 구간별 피해 경감(평균 ' + sp.cut + '%)\n' + sp.bands.map(b => '  HP ' + b.hi + '~' + b.lo + '% : ' + (b.cut ? '-' + b.cut + '%' : '없음')).join('\n')
+          : `피해 ${sp.cut}% 경감`;
         cell.append(cut);
       }
       du.append(cell);
@@ -294,7 +324,7 @@
     const cl = staggerCheckList(state.ms, lv, () => renderAll());
     if (cl.count) {
       const sks = staggerSkillsOf(state.ms, lv);
-      const onCount = sks.filter(x => x.cond === '상시' || state.staggerOn.has(x.name)).length;
+      const onCount = sks.filter(x => defSkillOn(x, state.staggerOn, state.hp)).length;   // HP 로 켜진 것까지
       const head = el('button', 'dura-row stg-head' + (defSkillOpen ? ' open' : ''));
       head.type = 'button';
       head.setAttribute('aria-expanded', defSkillOpen ? 'true' : 'false');
@@ -416,7 +446,7 @@
     const ATTR_C = { '汎用': '#4aa3ff', '強襲': '#ff7a7a', '支援': '#6bd98a' };
     const attrC = ATTR_C[m.属性] || CO.muted;
     const F = "'Malgun Gothic', 'Segoe UI', system-ui, sans-serif";
-    const skillCol = state.skillPicks.size > 1 ? CO.skill2 : CO.skill;
+    const skillCol = activeSkills().length > 1 ? CO.skill2 : CO.skill;   // HP 로 켜진 것까지
 
     // 상세 모드: 무장 피해 표. 컬럼이 많아 카드 폭을 넓힌다.
     const detail = mode === 'detail';
@@ -670,13 +700,16 @@
 
       // 화면과 같이 피해경감(파츠 % · 체크한 방어 스킬)을 실효 HP 에 접는다.
       // 이게 빠져 있어서 경감 파츠를 껴도 카드의 내구 지표가 경감 전 값으로 나갔다.
-      const pngCuts = damageCutsOf(state.equipped, { lv, skillMs: m });
-      flowRow('내구 지표', DURA_ATTRS.map(([dattr, lb]) => {
-        const cutPct = cutPctOf(pngCuts, dattr);
-        const pcs = [[lb, fnt(12), CO.muted], [enduranceOf(r.total, dattr, pngCuts).toLocaleString(), fnt(13, '700'), CO.info]];
-        if (cutPct) pcs.push(['피해 -' + cutPct + '%', fnt(11, '700'), CO.ok]);
-        return pcs;
-      }));
+      // 화면과 **같은 함수**(enduranceSpan) — 현재 HP 에서 0 까지 HP 조건 스킬 구간별로(2026-12-01)
+      const pngSpans = enduranceSpans(r.total, state.equipped, { lv, skillMs: m });
+      // 제목 칸은 78px 고정이라 「(HP 30%부터)」 를 제목에 붙이면 숫자와 겹친다 — 첫 항목으로 작게 둔다
+      flowRow('내구 지표', [...(state.hp === 100 ? [] : [[['HP ' + state.hp + '%부터', fnt(11, '700'), CO.muted]]]),
+        ...DURA_ATTRS.map(([dattr, lb]) => {
+          const sp = pngSpans[dattr];
+          const pcs = [[lb, fnt(12), CO.muted], [sp.value.toLocaleString(), fnt(13, '700'), CO.info]];
+          if (sp.cut) pcs.push(['피해 -' + sp.cut + '%', fnt(11, '700'), CO.ok]);
+          return pcs;
+        })]);
       lt('누적치', rxi, ry + 4, fnt(12, '700'), CO.muted);
       lt('내성 ' + Math.round(stg.threshold / stg.mult) + '%    임계 ' + stg.threshold + '%'
         + (stg.mult < 1 ? '    받는 누적 ×' + (+stg.mult.toFixed(3)) : ''), rxi + 78, ry + 4, fnt(13), CO.text);
