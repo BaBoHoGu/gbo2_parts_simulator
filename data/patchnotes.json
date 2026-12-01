@@ -8453,7 +8453,7 @@
        "depth": 0,
        "text": "NG［C装備］用B・ライフル",
        "buff": null,
-       "ko": "NG[C 장비]용 B 라이플",
+       "ko": "내러티브 건담[C장비]용 B 라이플",
        "left": false
       },
       {
@@ -8481,7 +8481,7 @@
        "depth": 0,
        "text": "NG［C装備］用B・サーベルx2",
        "buff": null,
-       "ko": "NG[C 장비]용 B 사벨 x2",
+       "ko": "내러티브 건담[C장비]용 B 사벨 x2",
        "left": false
       },
       {
@@ -8536,7 +8536,7 @@
        "depth": 1,
        "text": "新規副兵装であるNG［C装備］用60mmV砲x2と入れ替え",
        "buff": true,
-       "ko": "신규 부무장 NG[C 장비]용 60mmV 포 x2와 교체",
+       "ko": "신규 부무장 내러티브 건담[C장비]용 60mm 발칸포 x2와 교체",
        "left": false
       },
       {
@@ -8671,7 +8671,7 @@
        "depth": 0,
        "text": "NG［C装備］用打撃",
        "buff": null,
-       "ko": "NG[C 장비]용 타격",
+       "ko": "내러티브 건담[C장비]용 타격",
        "left": false
       },
       {
@@ -8704,7 +8704,7 @@
        "depth": 0,
        "text": "NG［C装備］用打撃（覚醒）",
        "buff": null,
-       "ko": "NG[C 장비]용 타격(각성)",
+       "ko": "내러티브 건담[C장비]용 타격(각성)",
        "left": false
       },
       {
