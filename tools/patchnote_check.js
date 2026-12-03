@@ -228,6 +228,9 @@ if (!fs.existsSync(DATA)) {
   ok('모든 조정 기체가 우리 기체와 이어졌다', noMs.length === 0, noMs.map(a => a.ko).slice(0, 8));
 
   const msAll = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'msData.json'), 'utf8'));
+  /* 앱이 보는 기체 = 미러 + additions. 미러에서 빠진 기체는 배포가 additions 에 보관한다
+     (2026-12-03 팬텀 건담 — gbo2.jp 가 マヒロー 를 넣으며 뺐다). 미러만 보면 앱에 있는 기체를 「없다」 고 했다. */
+  require(path.join(ROOT, 'tools', 'lib', 'dataset.js')).mergeMsAdditions(ROOT, msAll);
   const stems = new Set(msAll.map(m => String(m['MS名']).replace(/_LV\d+$/, '')));
   const ghost = ads.filter(a => a.ms && !stems.has(a.ms));
   ok('이어진 이름이 실제 기체다', ghost.length === 0, ghost.map(a => a.ms).slice(0, 8));
