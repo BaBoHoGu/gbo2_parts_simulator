@@ -366,7 +366,19 @@ const ok = (label, cond, extra) => {
      window.GBO2_PICKUPS 에 setter 를 걸어 빌드가 심는 순간 한 건을 끼운다. */
   const planted = await br.newPage();
   await planted.setViewport({ width: 1500, height: 1100 });
-  await planted.evaluateOnNewDocument(() => {
+  /* 심을 품목은 앱의 isMech 와 **같은 기준**으로 고른다 — 기체 사전(i18n ms)에 있는 이름만.
+     「묶음이 아닌 첫 품목」 으로 고르면 사전에 아직 없는 새 기체(2026-12-03 「마히로」)를 심어,
+     앱은 기체로 안 보고 자는 실패했다. 열쇠는 token.js looseKey 와 같은 꼴로 만든다. */
+  const looseKey = s => String(s || '').replace(/<[^>]*>/g, '')
+    .replace(/【[^】]*】/g, '').replace(/^[^:：]*[:：]/, '').replace(/\[[^\]]*\]/g, '')
+    .replace(/[\s·・()（）]/g, '').toLowerCase();
+  const msKeys = [...new Set(Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'i18n', 'ms.json'), 'utf8')))
+    .filter(v => typeof v === 'string' && v).map(looseKey))];
+  await planted.evaluateOnNewDocument((keys) => {
+    const KEYS = new Set(keys);
+    const lk = s => String(s || '').replace(/<[^>]*>/g, '')
+      .replace(/【[^】]*】/g, '').replace(/^[^:：]*[:：]/, '').replace(/\[[^\]]*\]/g, '')
+      .replace(/[\s·・()（）]/g, '').toLowerCase();
     let v;
     Object.defineProperty(window, 'GBO2_PICKUPS', {
       configurable: true,
@@ -377,7 +389,8 @@ const ok = (label, cond, extra) => {
           const p = (x && x.pickups) || [];
           /* 기체인 픽업을 심는다 — 앱의 「벗어남」 은 기체만 잡는다. 묶음 상품(「【지원】 ★★★★ 이상 희소도 MS」)이
              목록 첫머리에 오자 그걸 심어 실패했다(2026-10-30 픽업 갱신). 묶음은 【…】 · ★ 로 시작/포함한다. */
-          const mech = p.find(q => q && q.name && q.start && !/^\s*【|★/.test(String(q.name).replace(/<[^>]*>/g, '')));
+          const mech = p.find(q => q && q.name && q.start && !/^\s*【|★/.test(String(q.name).replace(/<[^>]*>/g, ''))
+            && KEYS.has(lk(q.name)));
           if (!mech) return;
           /* 예보의 날짜와 **다른** 날짜로 스팀에 나온 것처럼 */
           x.steamNews = [{ name: mech.name, start: '2026-01-02', end: '2026-01-09',
@@ -386,7 +399,7 @@ const ok = (label, cond, extra) => {
         } catch (e) { }
       }
     });
-  });
+  }, msKeys);
   await planted.goto(URL, { waitUntil: 'load', timeout: 180000 });
   await sleep(2000);
   const offInTable = await planted.evaluate(async () => {
