@@ -2,6 +2,24 @@
  "pickupsUpdated": "2026-12-03",
  "pickups": [
   {
+   "name": "마히로",
+   "consoleStart": "2026-12-03",
+   "consoleEnd": "2026-12-10",
+   "start": "2027-02-04",
+   "end": "2027-02-11",
+   "tokens": 120,
+   "url": "https://bo2.ggame.jp/kr/info/?p=203736"
+  },
+  {
+   "name": "겨울 축제 캠페인 ③ [★★★], [★★★★], [★★★★★] MS 확정 스페셜",
+   "consoleStart": "2026-12-03",
+   "consoleEnd": "2026-12-10",
+   "start": "2027-02-04",
+   "end": "2027-02-11",
+   "tokens": null,
+   "url": "https://bo2.ggame.jp/kr/info/?p=203700"
+  },
+  {
    "name": "팬텀 건담",
    "consoleStart": "2026-11-26",
    "consoleEnd": "2026-12-03",
@@ -135,37 +153,24 @@
    "end": "2026-12-17",
    "tokens": 285,
    "url": "https://bo2.ggame.jp/kr/info/?p=198652"
-  },
-  {
-   "name": "걍 개량형",
-   "consoleStart": "2026-10-01",
-   "consoleEnd": "2026-10-08",
-   "start": "2026-12-03",
-   "end": "2026-12-10",
-   "tokens": 120,
-   "url": "https://bo2.ggame.jp/kr/info/?p=198309"
-  },
-  {
-   "name": "【복각】 F91",
-   "consoleStart": "2026-10-01",
-   "consoleEnd": "2026-10-08",
-   "start": "2026-12-03",
-   "end": "2026-12-10",
-   "tokens": 285,
-   "url": "https://bo2.ggame.jp/kr/info/?p=198333"
-  },
-  {
-   "name": "【배틀 오퍼레이션 가을 축제】 MS 확정 스페셜",
-   "consoleStart": "2026-09-24",
-   "consoleEnd": "2026-10-01",
-   "start": "2026-11-26",
-   "end": "2026-12-03",
-   "tokens": null,
-   "url": "https://bo2.ggame.jp/kr/info/?p=197567"
   }
  ],
  "steamUpdated": "2026-12-03",
  "steamNews": [
+  {
+   "name": "걍 개량형",
+   "start": "2026-12-03",
+   "end": "2026-12-10",
+   "tokens": 120,
+   "url": "https://store.steampowered.com/news/app/1367080/view/714545736599994888?l=koreana"
+  },
+  {
+   "name": "【복각】 F91",
+   "start": "2026-12-03",
+   "end": "2026-12-10",
+   "tokens": 285,
+   "url": "https://store.steampowered.com/news/app/1367080/view/714545736599994888?l=koreana"
+  },
   {
    "name": "ν건담[더블 핀 판넬 장비]",
    "start": "2026-11-26",
