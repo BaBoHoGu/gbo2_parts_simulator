@@ -2061,7 +2061,7 @@
      "thruster": 0,
      "turn": 0,
      "hpUp": 0,
-     "hp": 30
+     "hp": 50
     },
     {
      "from": 3,
@@ -2791,7 +2791,7 @@
    "manual": false,
    "levels": [
     {
-     "from": 2,
+     "from": 1,
      "to": null,
      "shoot": 0,
      "melee": 0,

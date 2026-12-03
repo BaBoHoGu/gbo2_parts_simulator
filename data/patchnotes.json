@@ -6022,6 +6022,68 @@
           "・스킬 「공격 자세 제어 LV2」 추가",
           "・스킬 「강제 분사 장치 LV3」→「LV4」로 상승",
           "・LV1 기체에 스킬 「추격 격투 보조 프로그램 LV1」 추가"
+         ],
+         "fill": [
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "16",
+             "to": "17"
+            },
+            {
+             "lv": "LV2",
+             "from": "18",
+             "to": "19"
+            },
+            {
+             "lv": "LV3",
+             "from": "20",
+             "to": "21"
+            }
+           ]
+          },
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "12",
+             "to": "14"
+            },
+            {
+             "lv": "LV2",
+             "from": "16",
+             "to": "18"
+            },
+            {
+             "lv": "LV3",
+             "from": "18",
+             "to": "20"
+            }
+           ]
+          },
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "21",
+             "to": "22"
+            },
+            {
+             "lv": "LV2",
+             "from": "23",
+             "to": "24"
+            },
+            {
+             "lv": "LV3",
+             "from": "25",
+             "to": "26"
+            }
+           ]
+          },
+          null,
+          null,
+          null
          ]
         },
         {
@@ -6036,6 +6098,12 @@
          "weapon": "The O용 빔 소드",
          "changes": [
           "・연격 보정 상승"
+         ],
+         "fill": [
+          {
+           "from": "50%",
+           "to": "80%"
+          }
          ]
         },
         {
@@ -6052,6 +6120,17 @@
           "・쿨타임 「3.5」→「3.0」으로 단축",
           "・하격투 보정 상승",
           "・연격 보정 상승"
+         ],
+         "fill": [
+          null,
+          {
+           "from": "210%(70%x3)",
+           "to": "225%(75%x3)"
+          },
+          {
+           "from": "50%",
+           "to": "70%"
+          }
          ]
         },
         {
@@ -6151,7 +6230,238 @@
        }
       ]
      },
-     "wiki": null,
+     "wiki": [
+      {
+       "depth": 0,
+       "text": "近距離パーツスロット増加",
+       "buff": true,
+       "ko": "근거리 파츠 슬롯 증가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：16 → 17 Lv2：18 → 19 Lv3：20 → 21",
+       "buff": true,
+       "ko": "Lv1：16 → 17 Lv2：18 → 19 Lv3：20 → 21"
+      },
+      {
+       "depth": 0,
+       "text": "中距離パーツスロット増加",
+       "buff": true,
+       "ko": "중거리 파츠 슬롯 증가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：12 → 14 Lv2：16 → 18 Lv3：18 → 20",
+       "buff": true,
+       "ko": "Lv1：12 → 14 Lv2：16 → 18 Lv3：18 → 20"
+      },
+      {
+       "depth": 0,
+       "text": "遠距離パーツスロット増加",
+       "buff": true,
+       "ko": "원거리 파츠 슬롯 증가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：21 → 22 Lv2：23 → 24 Lv3：25 → 26",
+       "buff": true,
+       "ko": "Lv1：21 → 22 Lv2：23 → 24 Lv3：25 → 26"
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「能力UP「バイオセンサーP」」",
+       "buff": null,
+       "ko": "기체 스킬「능력UP「바이오센서 P」」",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "格闘攻撃に敵機の耐格闘補正を20%減でダメージ計算する効果追加",
+       "buff": true,
+       "ko": "격투 공격 시 적 기체의 내격투 보정을 20% 줄여 대미지를 계산하는 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "連撃回数増加効果追加",
+       "buff": true,
+       "ko": "연격 횟수 증가 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "格闘攻撃中に射撃属性の被ダメージ80%軽減効果追加",
+       "buff": true,
+       "ko": "격투 공격 중 사격 속성 받는 대미지 80% 경감 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "射撃兵装が高速移動中に使用可能になる効果追加",
+       "buff": true,
+       "ko": "사격 무장을 고속 이동 중 사용할 수 있게 되는 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "一部の攻撃を除く格闘攻撃やラムアタックで撃破された場合、敵機のスラスターを強制的に固定値40消費させる効果追加",
+       "buff": true,
+       "ko": "일부 공격을 제외한 격투 공격이나 램 어택으로 격파된 경우, 적 기체의 슬러스터를 강제로 고정값 40 소비시키는 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「強制噴射装置」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「강제 분사 장치」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-3機体：LV3 → LV4",
+       "buff": true,
+       "ko": "LV1-3기체：LV3 → LV4",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「追撃格闘補助プログラム」付与",
+       "buff": true,
+       "ko": "기체 스킬「추격 격투 보조 프로그램」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：無し → LV1 ※LV2-3機体は調整無し",
+       "buff": true,
+       "ko": "LV1기체：없음 → LV1 ※LV2-3기체는 조정 없음",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「攻撃姿勢制御」付与",
+       "buff": true,
+       "ko": "기체 스킬「공격 자세 제어」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-3機体：無し → LV2",
+       "buff": true,
+       "ko": "LV1-3기체：없음 → LV2",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "ジ・O用ビーム・ライフル",
+       "buff": null,
+       "ko": "디 오용 빔 라이플",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "弾数増加",
+       "buff": true,
+       "ko": "탄 수 증가",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "4 → 5",
+       "buff": true,
+       "ko": "4 → 5"
+      },
+      {
+       "depth": 0,
+       "text": "ジ・O用ビーム・ソード",
+       "buff": null,
+       "ko": "디 오용 빔 소드",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "連撃補正上昇",
+       "buff": true,
+       "ko": "연격 보정 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "50% → 80%",
+       "buff": true,
+       "ko": "50% → 80%"
+      },
+      {
+       "depth": 0,
+       "text": "ジ・O用B・ライフル［速射］",
+       "buff": null,
+       "ko": "디 오용 B 라이플[속사]",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "弾数増加",
+       "buff": true,
+       "ko": "탄 수 증가",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "12 → 16",
+       "buff": true,
+       "ko": "12 → 16"
+      },
+      {
+       "depth": 0,
+       "text": "ビーム・ソードx4",
+       "buff": null,
+       "ko": "빔 소드 x4",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "クールタイム短縮",
+       "buff": true,
+       "ko": "쿨타임 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "3.5秒 → 3秒",
+       "buff": true,
+       "ko": "3.5초 → 3초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "連撃補正上昇",
+       "buff": true,
+       "ko": "연격 보정 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "50% → 70%",
+       "buff": true,
+       "ko": "50% → 70%"
+      },
+      {
+       "depth": 1,
+       "text": "下格闘補正上昇",
+       "buff": true,
+       "ko": "하격투 보정 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "210%(70%x3) → 225%(75%x3)",
+       "buff": true,
+       "ko": "210%(70%x3) → 225%(75%x3)"
+      }
+     ],
      "ja": {
       "name": "ジ・Ｏ",
       "sections": [
@@ -6297,27 +6607,7 @@
         }
        ]
       }
-     },
-     "miss": [
-      {
-       "s": 0,
-       "r": 2,
-       "l": 0,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 4,
-       "l": 1,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 4,
-       "l": 2,
-       "why": "wait"
-      }
-     ]
+     }
     },
     {
      "ko": "큐베레이",
@@ -6460,7 +6750,211 @@
        }
       ]
      },
-     "wiki": null,
+     "wiki": [
+      {
+       "depth": 0,
+       "text": "機体スキル「サイコミュシステム共振（H）」",
+       "buff": null,
+       "ko": "기체 스킬「사이코뮤 시스템 공진 (H)」",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "発動条件機体HP緩和",
+       "buff": true,
+       "ko": "발동 조건 기체 HP 완화",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "LV1：30% → 50% ※LV2は調整無し",
+       "buff": true,
+       "ko": "LV1：30% → 50% ※LV2는 조정 없음",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "スキル「マニューバーアーマー」LV1効果追加",
+       "buff": true,
+       "ko": "스킬「매뉴버 아머」LV1 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "スキル「攻撃姿勢制御」LV1効果追加",
+       "buff": true,
+       "ko": "스킬「공격 자세 제어」LV1 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "射撃主兵装が高速移動中に使用可能になる効果追加",
+       "buff": true,
+       "ko": "사격 주무장을 고속 이동 중 사용할 수 있게 되는 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "空中にいる又はスキル効果で滞空している敵機にサイコミュ兵装で与える蓄積値が上昇する効果追加",
+       "buff": true,
+       "ko": "공중에 있거나 스킬 효과로 체공 중인 적 기체에 사이코뮤 무장으로 주는 축적치가 상승하는 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "LV1-2：1.4倍",
+       "buff": null,
+       "ko": "LV1-2：1.4배",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「脚部特殊緩衝材」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「다리 특수 완충재」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-3機体：LV3 → LV4",
+       "buff": true,
+       "ko": "LV1-3기체：LV3 → LV4",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「肩部特殊緩衝材」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「숄더 특수 완충재」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：LV3 → LV4 LV2-3機体：LV3 → LV5",
+       "buff": true,
+       "ko": "LV1기체：LV3 → LV4 LV2-3기체：LV3 → LV5",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「耐爆機構」付与",
+       "buff": true,
+       "ko": "기체 스킬「내폭기구」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-3機体：無し → LV1",
+       "buff": true,
+       "ko": "LV1-3기체：없음 → LV1",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「リンクショット」付与",
+       "buff": true,
+       "ko": "기체 스킬「링크샷」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-3機体：無し → LV1",
+       "buff": true,
+       "ko": "LV1-3기체：없음 → LV1",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "キュベレイ用ビーム・ガン",
+       "buff": null,
+       "ko": "큐베레이용 빔 건",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "発射間隔短縮",
+       "buff": true,
+       "ko": "발사 간격 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "3.5秒 → 3秒",
+       "buff": true,
+       "ko": "3.5초 → 3초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "スキル「リンクショット」対応兵装に変更",
+       "buff": true,
+       "ko": "스킬「링크샷」 대응 무장으로 변경",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "ファンネルx6［挟撃］",
+       "buff": null,
+       "ko": "판넬 x6[협격]",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：250 → 300 Lv2：325 → 350 ※Lv3は調整無し",
+       "buff": true,
+       "ko": "Lv1：250 → 300 Lv2：325 → 350 ※Lv3는 조정 없음",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "ファンネルx6［包囲］",
+       "buff": null,
+       "ko": "판넬 x6[포위]",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：450 → 500 Lv2：525 → 550 ※Lv3は調整無し",
+       "buff": true,
+       "ko": "Lv1：450 → 500 Lv2：525 → 550 ※Lv3는 조정 없음",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "ファンネルx6［追従］",
+       "buff": null,
+       "ko": "판넬 x6[추종]",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：200 → 250 Lv2：250 → 275 ※Lv3は調整無し",
+       "buff": true,
+       "ko": "Lv1：200 → 250 Lv2：250 → 275 ※Lv3는 조정 없음",
+       "left": false
+      }
+     ],
      "ja": {
       "name": "キュベレイ",
       "sections": [
@@ -13759,9 +14253,9 @@
       },
       {
        "depth": 0,
-       "text": "機体スキル「[[ZEROシステム]」LV2",
+       "text": "機体スキル「ＺＥＲＯシステム」LV2",
        "buff": null,
-       "ko": "기체 스킬「[[ZERO 시스템]」LV2",
+       "ko": "기체 스킬「ZERO 시스템」LV2",
        "left": false
       },
       {
