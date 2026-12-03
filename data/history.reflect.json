@@ -320,18 +320,6 @@
   },
   {
    "kind": "weapon",
-   "page": "4627",
-   "weapon": "メガ粒子砲x2",
-   "path": "info.OH復帰 時間",
-   "value": "12秒",
-   "was": "15秒",
-   "date": "2024-12-26",
-   "ms": "ハイゼンスレイ",
-   "src": "위키 4627 이력 2024-12-26 「メガ粒子砲x2 › オーバーヒート復帰時間短縮 › 15秒 → 12秒」",
-   "approved": true
-  },
-  {
-   "kind": "weapon",
    "page": "2334",
    "weapon": "背部ビーム・ライフルx2",
    "path": "levels.1.power",

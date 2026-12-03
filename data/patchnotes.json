@@ -491,6 +491,12 @@
          "weapon": "팔 그레네이드 런처",
          "changes": [
           "・비틀거림 축적치 상승"
+         ],
+         "fill": [
+          {
+           "from": "50%",
+           "to": "65%"
+          }
          ]
         },
         {
@@ -511,6 +517,21 @@
           "・탄속 상승",
           "・연사 속도 상승",
           "・비틀거림 축적치 상승"
+         ],
+         "fill": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+           "from": "450발/분",
+           "to": "600발/분"
+          },
+          {
+           "from": "2%",
+           "to": "7%"
+          }
          ]
         },
         {
@@ -518,6 +539,12 @@
          "weapon": "롱 빔 사벨",
          "changes": [
           "・하격투 보정 상승"
+         ],
+         "fill": [
+          {
+           "from": "200%(100%×2)",
+           "to": "240%(120%×2)"
+          }
          ]
         },
         {
@@ -647,7 +674,220 @@
        }
       ]
      },
-     "wiki": null,
+     "wiki": [
+      {
+       "depth": 0,
+       "text": "＜通常時＞機体スキル「スラスター出力強化」及び「反応速度向上プログラム」を「機動戦複合システム」に統合",
+       "buff": true,
+       "ko": "<통상 시>기체 스킬「슬러스터 출력 강화」 및 「반응 속도 향상 프로그램」을 「기동전 복합 시스템」로 통합",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV2-3機体：LV2付与 LV4機体：LV3付与",
+       "buff": null,
+       "ko": "LV2-3기체：LV2 부여 LV4기체：LV3 부여",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "＜通常時/変形時＞機体スキル「緊急回避制御」LV上昇",
+       "buff": true,
+       "ko": "<통상 시/변형 시>기체 스킬「긴급 회피 제어」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-3機体：LV1 → LV2 LV4機体：LV2 → LV3",
+       "buff": true,
+       "ko": "LV1-3기체：LV1 → LV2 LV4기체：LV2 → LV3",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "＜通常時＞機体スキル「強制噴射装置」LV上昇",
+       "buff": true,
+       "ko": "<통상 시>기체 스킬「강제 분사 장치」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：LV2 → LV3 LV2-4機体：LV3 → LV4",
+       "buff": true,
+       "ko": "LV1기체：LV2 → LV3 LV2-4기체：LV3 → LV4",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "＜通常時＞機体スキル「空中制御プログラム」LV上昇",
+       "buff": true,
+       "ko": "<통상 시>기체 스킬「공중 제어 프로그램」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：LV2 → LV3 LV2-3機体：LV3 → LV4 ※LV4機体は調整無し",
+       "buff": true,
+       "ko": "LV1기체：LV2 → LV3 LV2-3기체：LV3 → LV4 ※LV4기체는 조정 없음",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "＜変形時＞機体スキル「ラムアタック「バイオセンサー」」LV上昇",
+       "buff": true,
+       "ko": "<변형 시>기체 스킬「램어택 '바이오센서'」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-3機体：LV1 → LV3 LV4機体：LV2 → LV3",
+       "buff": true,
+       "ko": "LV1-3기체：LV1 → LV3 LV4기체：LV2 → LV3",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "＜変形時＞機体スキル「高機動戦闘制御」付与",
+       "buff": true,
+       "ko": "<변형 시>기체 스킬「고기동 전투 제어」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-4機体：無し → LV1",
+       "buff": true,
+       "ko": "LV1-4기체：없음 → LV1",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "＜通常時/変形時＞機体スキル「覚醒（K）?」付与",
+       "buff": true,
+       "ko": "<통상 시/변형 시>기체 스킬「각성（K）?」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-4機体：無し → LV1",
+       "buff": true,
+       "ko": "LV1-4기체：없음 → LV1",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "腕部グレネード・ランチャー",
+       "buff": null,
+       "ko": "팔 그레네이드 런처",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "50% → 65%",
+       "buff": true,
+       "ko": "50% → 65%"
+      },
+      {
+       "depth": 0,
+       "text": "頭部バルカン［改修型］",
+       "buff": null,
+       "ko": "머리 발칸[개수형]",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "新規副兵装であるΖガンダム用頭部バルカンと入れ替え",
+       "buff": true,
+       "ko": "신규 부무장 Z 건담용 머리 발칸과 교체",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：70 → 120 Lv2：73 → 130 Lv3：77 → 140 Lv4：80 → 150",
+       "buff": true,
+       "ko": "Lv1：70 → 120 Lv2：73 → 130 Lv3：77 → 140 Lv4：80 → 150"
+      },
+      {
+       "depth": 1,
+       "text": "連射性能上昇",
+       "buff": true,
+       "ko": "연사 속도 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "450発/分 → 600発/分",
+       "buff": true,
+       "ko": "450발/분 → 600발/분",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "射程距離延長",
+       "buff": true,
+       "ko": "사정거리 연장",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "150m → 200m",
+       "buff": true,
+       "ko": "150m → 200m"
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "2% → 7%",
+       "buff": true,
+       "ko": "2% → 7%"
+      },
+      {
+       "depth": 1,
+       "text": "弾速上昇",
+       "buff": true,
+       "ko": "탄속 상승",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "ロング・ビーム・サーベル",
+       "buff": null,
+       "ko": "롱 빔 사벨",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "下格闘補正上昇",
+       "buff": true,
+       "ko": "하격투 보정 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "200%(100%×2) → 240%(120%×2)",
+       "buff": true,
+       "ko": "200%(100%×2) → 240%(120%×2)"
+      }
+     ],
      "ja": {
       "name": "Ｚガンダム",
       "sections": [
@@ -828,33 +1068,7 @@
         }
        ]
       }
-     },
-     "miss": [
-      {
-       "s": 0,
-       "r": 1,
-       "l": 0,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 3,
-       "l": 5,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 3,
-       "l": 6,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 4,
-       "l": 0,
-       "why": "wait"
-      }
-     ]
+     }
     },
     {
      "ko": "블루 데스티니 3호기",
@@ -6857,6 +7071,47 @@
           "・스킬 「콤퍼짓 실드 부스터 내 I필드 LV1」→「LV3」으로 상승",
           "・스킬 「긴급 회피 제어 LV1」→「LV2」로 상승",
           "・LV2 기체의 스킬 「다리 특수 완충재 LV3」→「LV4」로 상승"
+         ],
+         "fill": [
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "21000",
+             "to": "23000"
+            },
+            {
+             "lv": "LV2",
+             "from": "23000",
+             "to": "25000"
+            }
+           ]
+          },
+          null,
+          null,
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "23",
+             "to": "27"
+            },
+            {
+             "lv": "LV2",
+             "from": "25",
+             "to": "29"
+            }
+           ]
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
          ]
         },
         {
@@ -6875,6 +7130,16 @@
           "・리미터 해제 기능 추가",
           "【리미터 해제】",
           "・성능이 변화하며 히트 게이지 소비 없이 사격 가능"
+         ],
+         "fill": [
+          null,
+          {
+           "from": "13% x2",
+           "to": "18% x2"
+          },
+          null,
+          null,
+          null
          ]
         },
         {
@@ -6886,6 +7151,19 @@
           "・비틀거림 축적치 상승",
           "【집속 사격】",
           "・비틀거림 축적치 상승"
+         ],
+         "fill": [
+          null,
+          null,
+          {
+           "from": "20%",
+           "to": "60%"
+          },
+          null,
+          {
+           "from": "50% x6",
+           "to": "65% x6"
+          }
          ]
         },
         {
@@ -6893,6 +7171,12 @@
          "weapon": "부스티드 히트 블레이드",
          "changes": [
           "・하격투 보정 상승"
+         ],
+         "fill": [
+          {
+           "from": "160%",
+           "to": "180%"
+          }
          ]
         }
        ]
@@ -6965,7 +7249,268 @@
        }
       ]
      },
-     "wiki": null,
+     "wiki": [
+      {
+       "depth": 0,
+       "text": "機体HP上昇",
+       "buff": true,
+       "ko": "기체 HP 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：21000 → 23000 Lv2：23000 → 25000",
+       "buff": true,
+       "ko": "Lv1：21000 → 23000 Lv2：23000 → 25000"
+      },
+      {
+       "depth": 0,
+       "text": "耐実弾補正上昇",
+       "buff": true,
+       "ko": "내실탄 보정 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：19 → 20 Lv2：21 → 22",
+       "buff": true,
+       "ko": "Lv1：19 → 20 Lv2：21 → 22"
+      },
+      {
+       "depth": 0,
+       "text": "耐ビーム補正上昇",
+       "buff": true,
+       "ko": "내빔 보정 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：23 → 25 Lv2：25 → 27",
+       "buff": true,
+       "ko": "Lv1：23 → 25 Lv2：25 → 27"
+      },
+      {
+       "depth": 0,
+       "text": "耐格闘補正上昇",
+       "buff": true,
+       "ko": "내격투 보정 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：23 → 27 Lv2：25 → 29",
+       "buff": true,
+       "ko": "Lv1：23 → 27 Lv2：25 → 29"
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「高性能バランサー」LV1及び「格闘連撃制御」LV1を「格闘戦複合システム」LV1に統合",
+       "buff": true,
+       "ko": "기체 스킬「고성능 밸런서」LV1 및 「격투 연격 제어」LV1을 「격투전 복합 시스템」LV1로 통합",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「強制噴射装置」及び「空中制御プログラム」を「高性能噴射制御装置」に統合",
+       "buff": true,
+       "ko": "기체 스킬「강제 분사 장치」 및 「공중 제어 프로그램」을 「고성능 분사 제어 장치」로 통합",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：LV2付与 LV2機体：LV3付与",
+       "buff": null,
+       "ko": "LV1기체：LV2 부여 LV2기체：LV3 부여",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「緊急回避制御」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「긴급 회피 제어」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-2機体：LV1 → LV2",
+       "buff": true,
+       "ko": "LV1-2기체：LV1 → LV2",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「脚部特殊緩衝材」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「다리 특수 완충재」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV2機体：LV3 → LV4 ※LV1機体は調整無し",
+       "buff": true,
+       "ko": "LV2기체：LV3 → LV4 ※LV1기체는 조정 없음",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「C・S・ブースター内Iフィールド」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「C · S · 부스터 내 I 필드」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-2機体：LV1 → LV3",
+       "buff": true,
+       "ko": "LV1-2기체：LV1 → LV3",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「パワーアクセラレータ」付与",
+       "buff": true,
+       "ko": "기체 스킬「파워 가속기」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-2機体：無し → LV2",
+       "buff": true,
+       "ko": "LV1-2기체：없음 → LV2",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「ダメージコントロール」付与",
+       "buff": true,
+       "ko": "기체 스킬「대미지 컨트롤」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-2機体：無し → LV2",
+       "buff": true,
+       "ko": "LV1-2기체：없음 → LV2",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「推力式射撃冷却機構」付与",
+       "buff": true,
+       "ko": "기체 스킬「추력식 사격 냉각 기구」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-2機体：無し → LV1",
+       "buff": true,
+       "ko": "LV1-2기체：없음 → LV1",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "ハイゼンスレイ用ビーム・サーベル",
+       "buff": null,
+       "ko": "하이젠슬레이용 빔 사벨",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "クールタイム短縮",
+       "buff": true,
+       "ko": "쿨타임 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "2.5秒 → 2秒",
+       "buff": true,
+       "ko": "2.5초 → 2초",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "メガ粒子砲x2",
+       "buff": null,
+       "ko": "메가입자포 x2",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "13% x2 → 18% x2",
+       "buff": true,
+       "ko": "13% x2 → 18% x2"
+      },
+      {
+       "depth": 1,
+       "text": "リミッター解除機能付与",
+       "buff": true,
+       "ko": "리미터 해제 기능 부여",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "ブーステッド・ライフル",
+       "buff": null,
+       "ko": "부스티드 라이플",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "発射間隔短縮",
+       "buff": true,
+       "ko": "발사 간격 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "4秒 → 3.5秒",
+       "buff": true,
+       "ko": "4초 → 3.5초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "非集束：20% → 60% 集束：50% x6 → 65% x6",
+       "buff": true,
+       "ko": "통상：20% → 60% 집속：50% x6 → 65% x6",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "ブーステッド・ヒート・ブレード",
+       "buff": null,
+       "ko": "부스티드 히트 블레이드",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "下格闘補正上昇",
+       "buff": true,
+       "ko": "하격투 보정 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "160% → 180%",
+       "buff": true,
+       "ko": "160% → 180%"
+      }
+     ],
      "ja": {
       "name": "ハイゼンスレイ",
       "sections": [
@@ -7097,33 +7642,7 @@
         }
        ]
       }
-     },
-     "miss": [
-      {
-       "s": 0,
-       "r": 2,
-       "l": 1,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 3,
-       "l": 2,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 3,
-       "l": 4,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 4,
-       "l": 0,
-       "why": "wait"
-      }
-     ]
+     }
     },
     {
      "ko": "실버 불릿[판넬 시험형]",
