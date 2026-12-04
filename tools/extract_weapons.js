@@ -153,11 +153,17 @@ const OWN_COL = /^(本武器|本MS|本機).{0,2}倍率$/;   // 「本武器倍�
  * 무장명·열명을 토큰으로 쪼갠다. 괄호 안(打突·強化 등)과 xN(x2·x3)을 각각 토큰으로 남긴다.
  * 이렇게 해야 「ムラマサ」「ムラマサ[打突]」「ムラマサ[打突](最大出力)」 세 변형이 섞이지 않는다.
  */
+/* 위키는 무장명·열명을 한 글자 약칭으로 자주 줄인다 — 「B・S」 = ビーム・サーベル, 「L・B・S」 = ロング・ビーム・サーベル,
+   「H・B・S」 = ハイパー・ビーム・サーベル, 「N・ダスター」 = ナックルダスター. 한쪽만 줄여 적으면 토큰이 안 맞아
+   **조용히 標準倍率** 로 떨어졌다(고기동형 켐퍼 B・S 의 하격 등 10개, 2026-12-04). 토큰 하나가 통째로 이 글자일 때만 푼다.
+   H 는 ヒート 일 수도 있지만 양쪽이 다 H 면 똑같이 풀리므로 맞춤에는 해가 없다. */
+const ABBR = { B: 'ビーム', S: 'サーベル', L: 'ロング', H: 'ハイパー', N: 'ナックル' };
 const nameTokens = s => String(s).replace(/^.*用/, '')
   .replace(/[【［(（]/g, '・').replace(/[】］)）]/g, '・')     // 괄호를 구분자로
   .replace(/([^・])([x×]\d+)/g, '$1・$2')                     // xN 을 따로 떼어
   .replace(/倍率/g, '').replace(/×/g, 'x')
-  .split(/[・\s]/).filter(Boolean);
+  .split(/[・\s]/).filter(Boolean)
+  .map(t => ABBR[t] || t);
 
 /**
  * 방향/연격 표의 열(무장 약칭)을 무장명에 맞춘다.
@@ -185,8 +191,13 @@ function matchColumn(cols, wname, siblings) {
     if (!c || c === '標準倍率' || OWN_COL.test(c)) continue;
     const ct = nameTokens(c);
     if (!ct.length) continue;
-    let wi = 0, matched = 0;
-    for (const t of ct) { while (wi < wt.length && !wt[wi].includes(t)) wi++; if (wi < wt.length) { matched++; wi++; } }
+    /* 열 토큰 여럿이 무장명 토큰 **하나 안에** 차례로 들어 있어도 맞는다 — 「N・ダスター」 의 ナックル·ダスター 가
+       무장명 「ナックルダスターx2」 의 한 토큰 안에 있다. 그래서 토큰 안의 위치(pos)까지 따라간다. */
+    let wi = 0, pos = 0, matched = 0;
+    for (const t of ct) {
+      while (wi < wt.length) { const at = wt[wi].indexOf(t, pos); if (at >= 0) { pos = at + t.length; break; } wi++; pos = 0; }
+      if (wi < wt.length) matched++;
+    }
     if (matched !== ct.length) continue;
     const rare = Math.max(...ct.map(rarity));
     const better = matched > bestScore
@@ -240,7 +251,8 @@ function dirRows(grid, col) {
 /** 스킬 상태 라벨 한글화 (「最大出力（T）」→ 최대출력). */
 const STATE_KO = {
   '最大出力': '최대출력', '最大稼働': '최대가동', 'レイド中': '레이드 중', '覚醒': '각성', 'ハイパーモード': '하이퍼 모드',
-  'トランザム': '트랜잠', 'バーサク': '버서크', 'MEPE': 'MEPE', 'サイコフレーム共振': '사이코프레임 공진'
+  'トランザム': '트랜잠', 'バーサク': '버서크', 'MEPE': 'MEPE', 'サイコフレーム共振': '사이코프레임 공진',
+  'パージ後': '퍼지 후'
 };
 const stateLabel = s => {
   const core = s.replace(/[（(][^）)]*[）)]/g, '').trim();   // (T) 같은 부기 제거
@@ -257,6 +269,22 @@ const stateLabel = s => {
 /** 備考가 대응한다고 밝힌 스킬 이름들 — 「スキル「最大稼働（S）」対応」 → ['最大稼働（S）'] */
 const skillsInNote = note => [...String(note || '').matchAll(/スキル「([^」]+)」対応/g)].map(m => m[1]);
 
+/* 열이 무장명이 아니라 **스킬 발동 전/후** 로 나뉜 표 — 캐논 건담 「標準倍率 | パージ前 | パージ後」.
+   무장명으로는 어느 열도 안 맞아 標準倍率 로 떨어졌다(퍼지 후 하격 260% 와 퍼지 전 2격 60% 가 없었다, 2026-12-04).
+   그 무장의 備考가 「スキル「ウェポンパージ」対応」 처럼 **그 스킬에 대응한다고 말할 때만**, 스킬명에 든 줄기(パージ)로
+   「<줄기>前」 을 기본 열, 「<줄기>後」 를 상태 열로 받는다. 대응 표기가 없는 무장(같은 기체의 실드)은 그대로 둔다. */
+function phaseCols(cols, note) {
+  const skills = skillsInNote(note);
+  if (!skills.length) return null;
+  const find = suf => cols.findIndex((c, i) => {
+    if (i === 0 || !c) return false;
+    const m = String(c).match(/^(.+?)(前|後)$/);
+    return !!m && m[2] === suf && skills.some(s => s.includes(m[1]));
+  });
+  const pre = find('前'), post = find('後');
+  return pre >= 0 || post >= 0 ? { pre, post } : null;
+}
+
 function attachMeleeMods(weapons, grids) {
   const dir = findGrid(grids, '格闘方向');
   const combo = findGrid(grids, '連撃数');
@@ -267,8 +295,16 @@ function attachMeleeMods(weapons, grids) {
   // 각 무장의 기본 열 (상태 열은 무장명에 상태 토큰이 없어 여기 안 걸린다)
   const baseIdx = new Map();
   const isBaseName = new Set();
+  const noteOf = w => (w.info && w.info['備考']) || '';
+  /* 무장명으로 열을 못 찾아 標準倍率(또는 本武器倍率)로 떨어졌을 때만 「스킬 발동 전」 열로 바꾼다 */
+  const fellBack = (cols, ci) => ci < 0 || cols[ci] === '標準倍率' || OWN_COL.test(cols[ci] || '');
+  const baseCol = (cols, w) => {
+    const ci = matchColumn(cols, w.name, sibNames);
+    const ph = fellBack(cols, ci) ? phaseCols(cols, noteOf(w)) : null;
+    return ph && ph.pre >= 0 ? ph.pre : ci;
+  };
   if (dir) for (const w of melees) {
-    const ci = matchColumn(dir[0], w.name, sibNames);
+    const ci = baseCol(dir[0], w);
     baseIdx.set(w, ci);
     const cn = dir[0][ci];
     if (cn && cn !== '標準倍率' && !OWN_COL.test(cn)) isBaseName.add(cn);
@@ -280,10 +316,16 @@ function attachMeleeMods(weapons, grids) {
       const bi = baseIdx.get(w), bn = dir[0][bi];
       const base = dirRows(dir, bi);
       if (base.length) variants.push({ label: '기본', direction: base });
-      const note = (w.info && w.info['備考']) || '';
+      const note = noteOf(w);
+      const ph = /前$/.test(bn || '') ? phaseCols(dir[0], note) : null;   // 기본 열이 「スキル発動前」 열일 때만
       for (let i = 1; i < dir[0].length; i++) {
         const c = dir[0][i];
         if (!c || i === bi || isBaseName.has(c)) continue;   // 다른 무장의 기본 열은 건너뛴다
+        if (ph && i === ph.post) {                             // 「パージ後」 — 스킬 발동 후 상태
+          const rows = dirRows(dir, i);
+          if (rows.length) variants.push({ label: stateLabel(c), direction: rows });
+          continue;
+        }
         // 헤비어택 — 이 무장이 대응할 때만
         if (/ヘビーアタック/.test(c) && /ヘビーアタック/.test(note)) {
           const rows = dirRows(dir, i);
@@ -314,7 +356,7 @@ function attachMeleeMods(weapons, grids) {
     }
     let comboRows = null;
     if (combo) {
-      const ci = matchColumn(combo[0], w.name, sibNames);
+      const ci = baseCol(combo[0], w);
       const rows = [];
       for (const r of combo.slice(1)) {
         const hits = parseMult(r[ci]);
