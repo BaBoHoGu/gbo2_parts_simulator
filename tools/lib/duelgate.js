@@ -25,6 +25,7 @@
  * @param o.weaponExact 무장 이름 그대로 (정규식 이스케이프를 부르는 쪽에서 안 하도록)
  * @param o.melee       true 면 격투 무장만, false 면 사격만, 없으면 아무거나
  * @param o.dir         격투 방향 라벨 ('下格' 등)
+ * @param o.variant     격투 상태 라벨 ('헤비어택' · '퍼지 후' 등) — 없으면 첫 상태
  * @param o.air         공중 격투 켜기
  * @param o.shield      맞는 쪽 「실드로 막음」 켜기
  * @param o.defs        맞는 쪽이 켤 방어 스킬 이름 배열
@@ -115,8 +116,13 @@ async function measure(pg, o) {
     if (q._list) return { 무장목록: tried };
     if (!got) return { 오류: '무장을 못 골랐다', 후보: tried.slice(0, 12) };
 
+    if (q.variant && got.wp.variants) {          // 격투 상태(헤비어택 · 퍼지 후 …) 라벨로 고른다
+      const vi = got.wp.variants.findIndex(x => x.label === q.variant);
+      if (vi < 0) return { 오류: '상태를 못 골랐다: ' + q.variant, 상태: got.wp.variants.map(x => x.label) };
+      A.variant = vi; A.dir = 0; Duel.use({});
+    }
     if (q.dir && got.wp.variants) {
-      const d = (got.wp.variants[0].direction || []).findIndex(x => x.label === q.dir);
+      const d = (got.wp.variants[q.variant ? Math.min(A.variant || 0, got.wp.variants.length - 1) : 0].direction || []).findIndex(x => x.label === q.dir);
       if (d >= 0) { A.dir = d; Duel.use({}); }
     }
     if (q.air) {

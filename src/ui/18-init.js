@@ -1177,6 +1177,7 @@
     airPower,
     /* 무장 상세 칸을 만들기만 한다(붙이지 않는다) — 공중 하격 줄이 상태마다 나오는지 재려고(airvariant_check) */
     weaponDetailBox,
+    airHeavyOk,             // 공중 헤비어택이 되는 기체인가(스킬 원문 「空中でヘビーアタック改が使用可能」)
     // 주무장 LV 왕복 점검용 — 읽기만 한다
     weaponLv: () => state.weaponLv,
     encodeShare: () => encodeShare()

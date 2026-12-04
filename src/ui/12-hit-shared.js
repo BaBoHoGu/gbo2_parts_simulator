@@ -325,6 +325,9 @@
         if (!a || !dir) return null;
         const has = (wp.variants || []).some(v => (v.direction || []).some(d => d.label === dir));
         if (!has) return null;
+        /* 고른 상태가 헤비어택이면 공중 헤비어택이 되는 기체에만(airHeavyOk) — 단추가 사라지고 셈에서도 빠진다 */
+        const cur = (wp.variants || [])[Math.min(side.variant || 0, (wp.variants || []).length - 1)];
+        if (isHeavyVariant(cur) && !airHeavyOk(side.ms, msLevel(side.ms), side.form || 'normal')) return null;
         return { pct: a.pct, dir, power: p => airPower(p, a.pct) };
       },
       /* 소이 등 고정 피해 — 보정도 경감도 안 받는 몫 */

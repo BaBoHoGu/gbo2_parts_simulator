@@ -1614,6 +1614,25 @@
     if (!m) return null;                                     // LV1 에는 위력 상승이 없다
     return { pct: Number(m[1]), dir: '下格' };
   }
+  /* 공중 헤비어택 — 「ヘビーアタック改」 처럼 스킬 설명이 「空中でヘビーアタック改が使用可能」 이라고 말하는 기체만 된다.
+     그 밖의 기체는 버그성으로만 된다(사용자 확인 2026-12-04). 스킬 이름을 박지 않고 원문 문구로 고른다.
+     이 판정이 거짓이면 헤비어택 상태엔 공중 줄·🛩 단추를 내지 않는다. */
+  function airHeavyOk(ms, lv, form) {
+    const on = ms || state.ms;
+    if (!on) return false;
+    const modes = skillModesFor(msSkillsData[baseName(on.MS名)] || [], form || state.form);
+    const byName = new Map();
+    for (const mo of modes) for (const k of (mo.skills || [])) {
+      if (!byName.has(k.name)) byName.set(k.name, []);
+      byName.get(k.name).push(k);
+    }
+    for (const cands of byName.values()) {
+      const sk = pickByMsLv(cands, lv || msLevel(on));
+      if (sk && /空中でヘビーアタック改?が使用可能/.test((sk.eff || '') + ' ' + (sk.desc || ''))) return true;
+    }
+    return false;
+  }
+  const isHeavyVariant = v => !!v && v.label === '헤비어택';
   /* 공중 격투가 하격이 **아닌** 무장 — 위키 해설이 방향을 못 박은 것만 넣는다(60기 해설 전수 2026-10-16).
        X1改用スクリュー・ウェッブ — 「空中格闘ではどの方向にレバーを入力してもN格闘になる」(위키 X1改 무장 해설)
      조정으로 모션이 바뀌면 여기가 어긋난다 — 그때는 해설을 다시 읽을 것. */
@@ -1647,12 +1666,14 @@
     const multi = variants.length > 1;
     /* 공중 격투 제어 LV2 — 대응 무장에만, 그리고 수치를 낼 수 있을 때만 상태마다 한 줄 더.
        예전엔 첫 상태(기본)에만 그려, 캐논 건담 「퍼지 후」 하격 260% 의 공중 하격이 없었다(사용자 지적 2026-12-04).
-       대결은 고른 상태의 하격으로 센다 — 같은 답을 상태마다 보인다. 헤비어택 상태는 공중 하격이 아니라 뺀다. */
+       대결은 고른 상태의 하격으로 센다 — 같은 답을 상태마다 보인다.
+       헤비어택 상태는 공중 헤비어택이 되는 기체(airHeavyOk)에만 — 대결 🛩 단추와 같은 판정. */
     const air0 = airMeleeWeapon(w) ? airMeleeOf(state.ms, msLevel(state.ms), state.form) : null;
     const air = air0 && { ...air0, dir: airDirOf(w, air0) };
+    const heavyOk = !!air && airHeavyOk(state.ms, msLevel(state.ms), state.form);
     let airShown = false;
     const airLine = v => {
-      if (!air || v.label === '헤비어택') return null;
+      if (!air || (isHeavyVariant(v) && !heavyOk)) return null;
       const dd = air.dir && (v.direction || []).find(d => d.label === air.dir);
       if (!dd) return null;
       airShown = true;
