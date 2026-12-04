@@ -1645,6 +1645,31 @@
 
     const variants = w.melee.variants || [];
     const multi = variants.length > 1;
+    /* 공중 격투 제어 LV2 — 대응 무장에만, 그리고 수치를 낼 수 있을 때만 상태마다 한 줄 더.
+       예전엔 첫 상태(기본)에만 그려, 캐논 건담 「퍼지 후」 하격 260% 의 공중 하격이 없었다(사용자 지적 2026-12-04).
+       대결은 고른 상태의 하격으로 센다 — 같은 답을 상태마다 보인다. 헤비어택 상태는 공중 하격이 아니라 뺀다. */
+    const air0 = airMeleeWeapon(w) ? airMeleeOf(state.ms, msLevel(state.ms), state.form) : null;
+    const air = air0 && { ...air0, dir: airDirOf(w, air0) };
+    let airShown = false;
+    const airLine = v => {
+      if (!air || v.label === '헤비어택') return null;
+      const dd = air.dir && (v.direction || []).find(d => d.label === air.dir);
+      if (!dd) return null;
+      airShown = true;
+      const ap = airPower(power, air.pct);
+      const line = el('div', 'wd-row air-melee');
+      line.append(el('span', 'wd-k', '공중 ' + mLabel(air.dir)
+        + '  ' + jaUnits(dd.raw) + ' · 위력 +' + air.pct + '% (' + power.toLocaleString()
+        + '→' + ap.toLocaleString() + ')'));
+      const withSkill = D.applyDamagePct(D.meleeDamage(ap, corr, { ccd: dd.hits }), [pct, ...skPcts]);
+      const without = sk ? D.applyDamagePct(D.meleeDamage(ap, corrBare, { ccd: dd.hits }), pct) : withSkill;
+      const cell = el('span', 'wd-v');
+      cell.append(document.createTextNode(without.toLocaleString()));
+      if (withSkill !== without) cell.append(el('span', 's-gain' + skillCls(),
+        ' (+' + (withSkill - without).toLocaleString() + ')'));
+      line.append(cell);
+      return line;
+    };
     for (const v of variants) {
       if (multi) sec.append(el('div', 'wd-var-lb', v.label));   // 상태 소제목
       const grid = el('div', 'wd-grid');
@@ -1662,35 +1687,13 @@
         line.append(cell);
         grid.append(line);
       }
+      const al = airLine(v);
+      if (al) grid.append(al);
       sec.append(grid);
     }
-
-    /* 공중 격투 제어 LV2 — 대응 무장에만, 그리고 수치를 낼 수 있을 때만 한 줄 더. */
-    const air0 = airMeleeWeapon(w) ? airMeleeOf(state.ms, msLevel(state.ms), state.form) : null;
-    const air = air0 && { ...air0, dir: airDirOf(w, air0) };
-    if (air) {
-      const v0 = variants[0];
-      const dd = air.dir && v0 && (v0.direction || []).find(d => d.label === air.dir);
-      if (dd) {
-        const ap = airPower(power, air.pct);
-        const grid = el('div', 'wd-grid');
-        const line = el('div', 'wd-row air-melee');
-        line.append(el('span', 'wd-k', '공중 ' + mLabel(air.dir)
-          + '  ' + jaUnits(dd.raw) + ' · 위력 +' + air.pct + '% (' + power.toLocaleString()
-          + '→' + ap.toLocaleString() + ')'));
-        const withSkill = D.applyDamagePct(D.meleeDamage(ap, corr, { ccd: dd.hits }), [pct, ...skPcts]);
-        const without = sk ? D.applyDamagePct(D.meleeDamage(ap, corrBare, { ccd: dd.hits }), pct) : withSkill;
-        const cell = el('span', 'wd-v');
-        cell.append(document.createTextNode(without.toLocaleString()));
-        if (withSkill !== without) cell.append(el('span', 's-gain' + skillCls(),
-          ' (+' + (withSkill - without).toLocaleString() + ')'));
-        line.append(cell);
-        grid.append(line);
-        sec.append(grid);
-      } else {
-        sec.append(el('div', 'wd-air-note', '공중 격투 제어 — 공중 격투는 위력 +' + air.pct
-          + '%. 위키에 그 공격의 방향 배율이 없어 피해는 내지 않습니다.'));
-      }
+    if (air && !airShown) {
+      sec.append(el('div', 'wd-air-note', '공중 격투 제어 — 공중 격투는 위력 +' + air.pct
+        + '%. 위키에 그 공격의 방향 배율이 없어 피해는 내지 않습니다.'));
     }
 
     if (w.melee.combo) {

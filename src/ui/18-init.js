@@ -1175,6 +1175,8 @@
     airMeleeOf,
     airMeleeWeapon,
     airPower,
+    /* 무장 상세 칸을 만들기만 한다(붙이지 않는다) — 공중 하격 줄이 상태마다 나오는지 재려고(airvariant_check) */
+    weaponDetailBox,
     // 주무장 LV 왕복 점검용 — 읽기만 한다
     weaponLv: () => state.weaponLv,
     encodeShare: () => encodeShare()
