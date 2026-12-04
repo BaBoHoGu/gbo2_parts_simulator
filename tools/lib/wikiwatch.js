@@ -56,7 +56,11 @@ function seed(ids) {
   return watch;
 }
 
-/** 이번에 다시 받을 페이지. 캐시가 REFETCH_DAYS 보다 오래된 감시 대상만 고른다. */
+/** 이번에 다시 받을 페이지. 캐시가 REFETCH_DAYS 보다 오래된 감시 대상 + **붙잡아 둔(hold) 패치 페이지 전부**.
+ *  간격은 새 기체의 「두 번 연속 같으면 다 채워졌다」 판정을 지키려는 것이다 — 몇 시간 사이에 두 번 보면
+ *  덜 채워진 채 감시를 뗀다. 붙잡아 둔 페이지는 같아도 안 떼므로 간격이 지킬 것이 없고, 위키는 아무 때나
+ *  따라온다. 간격을 두었더니 배포가 이틀 동안 다시 안 받아 캐시 시각을 손으로 늙힌 것이 네 번이었다
+ *  (2026-12-03 ~ 12-05, 사용자 결정 12-05). 38개를 받는 데 약 1분. 검사 wikiwatch_check. */
 function due(ROOT, watch) {
   const now = Date.now();
   const out = [];
@@ -64,7 +68,8 @@ function due(ROOT, watch) {
     const f = path.join(ROOT, 'raw', 'wiki', id + '.html');
     let mt = 0;
     try { mt = fs.statSync(f).mtimeMs; } catch { mt = 0; }
-    if (!mt || now - mt >= REFETCH_DAYS * DAY) out.push(id);
+    const held = !!(w && w.until && today() < w.until);
+    if (held || !mt || now - mt >= REFETCH_DAYS * DAY) out.push(id);
   }
   return out;
 }
