@@ -22,25 +22,51 @@ const parseTable = html => parseGrid(html, clean);
 const CATS = ['足回り', '攻撃', '防御', 'その他', '移動'];
 const isLv = s => /^(LV|Lv)\s*\d/.test(String(s || '').trim());
 
+/** 이어진 표의 줄을 머리줄 폭에 맞춘다. 표 안에서는 table.js 가 rowspan 을 채우지만 표 경계를 넘는 것은 못 채운다.
+ *  · 칸이 더 많으면 — 빈 칸을 뒤에서부터 뺀다(위키에 빈 <td> 가 하나 더 들어간 줄).
+ *  · 첫 칸이 LV 면 — 이름 칸(과 맨 끝 설명 칸)이 앞 표의 rowspan 에 있었다. 앞 스킬 줄에서 물려받는다.
+ *  · 이름 다음 칸이 「LV1～2」 꼴(기체 LV)이면 — 스킬 LV 칸이 빠졌다. 비워 둔다(짐작하지 않는다). */
+function mendRow(row, col, last) {
+  const width = col.head.length;
+  row = row.slice();
+  for (let i = row.length - 1; row.length > width && i > 0; i--) if (!String(row[i] || '').trim()) row.splice(i, 1);
+  if (last && isLv(row[0]) && row.length < width) {
+    row.unshift(last.name);
+    if (row.length === width - 1 && col.iDesc === width - 1) row.push(last.desc);
+  }
+  else if (row.length === width - 1 && col.iLv === col.iName + 1 && col.iMsLv === col.iLv + 1
+    && /～/.test(row[col.iLv] || '') && isLv(row[col.iLv]) && !isLv(row[col.iMsLv])) row.splice(col.iLv, 0, '');
+  return row;
+}
+
 /** 한 모드 구간의 표들에서 스킬 목록을 뽑는다. */
 function parseSkills(seg) {
   const skills = [];
+  /* 머리줄 없는 표는 **앞 표의 이어짐**으로 읽는다(열 배치 · 분류 · 앞 스킬 이름을 물려받는다).
+     위키 원문에서 한 줄에 칸이 하나 더 들어가면 atwiki 가 표를 거기서 끊어 그린다 — 트리스리터(2818, 2026-12-05)는
+     스킬 표가 5개로 쪼개졌고, 머리줄이 첫 표에만 있어 스킬 12개 중 2개만 남았다(배포 27). 검사 skilltable_check. */
+  let col = null, cat = '', last = null;
   for (const t of seg.matchAll(/<table[\s\S]*?<\/table>/gi)) {
     const grid = parseTable(t[0]);
     // 헤더 행에서 열 위치를 잡는다
     const head = grid.find(r => r.includes('スキル') && (r.includes('効果') || r.includes('説明')));
-    if (!head) continue;
-    const iName = head.indexOf('スキル');
-    const iLv = head.findIndex(c => /レベル/.test(c));
-    const iMsLv = head.findIndex(c => /機体LV/.test(c));
-    const iEff = head.findIndex(c => /効果/.test(c));
-    const iDesc = head.findIndex(c => /説明/.test(c));
-    let cat = '';
-    for (const row of grid) {
+    if (head) {
+      col = { head, iName: head.indexOf('スキル'), iLv: head.findIndex(c => /レベル/.test(c)),
+        iMsLv: head.findIndex(c => /機体LV/.test(c)), iEff: head.findIndex(c => /効果/.test(c)), iDesc: head.findIndex(c => /説明/.test(c)) };
+      cat = ''; last = null;
+    }
+    if (!col) continue;
+    const { iName, iLv, iMsLv, iEff, iDesc } = col, width = col.head.length;
+    for (let row of grid) {
       if (row === head) continue;
+      if (!head && row.length !== width) {
+        row = mendRow(row, col, last);
+        if (row.length !== width) continue;          // 고쳐도 폭이 안 맞으면 스킬 표의 이어짐이 아니다
+      }
       const nameCell = (row[iName] || '').trim();
       if (CATS.includes(nameCell) && !isLv(row[iLv])) { cat = nameCell; continue; }
-      if (!isLv(row[iLv])) continue;                 // 스킬 행이 아님
+      // 스킬 LV 칸이 빠진 줄(mendRow 가 비워 둠)은 기체 LV 가 있으면 남긴다 — LV 는 짐작하지 않는다
+      if (!isLv(row[iLv]) && !(row[iLv] === '' && isLv(row[iMsLv]))) continue;   // 스킬 행이 아님
       /* atwiki 는 **없는 페이지로 가는 링크**를 「이름?」으로 그린다
          (`<a title="作成されていません">MACSSオフ? LV1</a>`). 물음표는 위키의 표시 기호지
          이름의 일부가 아닌데, 태그를 지우고 읽으므로 글자로 딸려 들어왔다 —
@@ -48,7 +74,7 @@ function parseSkills(seg) {
          GBO2 스킬 이름에 ? 로 끝나는 것은 없다. 캐시 601페이지를 훑어 확인했다. */
       const name = (nameCell || (row.find(c => c && !isLv(c)) || '')).replace(/\?+$/, '').trim();
       if (!name || name.length < 2) continue;
-      skills.push({
+      skills.push(last = {
         cat,
         name,
         lv: (row[iLv] || '').trim(),
@@ -65,6 +91,10 @@ function parseSkills(seg) {
   const seen = new Set();
   return skills.filter(s => { const k = s.cat + '|' + s.name + '|' + s.lv + '|' + s.msLv; if (seen.has(k)) return false; seen.add(k); return true; });
 }
+
+// 검사(skilltable_check)가 표 읽기만 부른다 — require 될 때는 추출을 돌리지 않는다
+module.exports = { parseSkills };
+if (require.main !== module) return;
 
 // page id → 기체 base 이름들
 // wiki_url 이 빈 신기체(ゴトラタン 등)를 override 로 보정 — 페이지↔기체 매핑에 필요.
