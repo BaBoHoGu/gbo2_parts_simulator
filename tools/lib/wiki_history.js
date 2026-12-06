@@ -31,25 +31,41 @@ function historySection(html) {
   return m ? m[1] : null;
 }
 
-/** 그 절에서 날짜 하나의 최상위 <li> 덩어리. 다음 최상위 날짜 직전까지 자른다. */
+/** 그 절에서 날짜 하나의 최상위 <li> 덩어리. 다음 최상위 날짜 직전까지 자른다.
+ *  **같은 날짜 항목이 여럿이면 모두 이어 붙인다.** 위키는 한 날짜를 두 줄로 적기도 한다 —
+ *  내용 없는 「2026/11/26：性能調整」 다음에 내용이 달린 같은 줄(티타니아 · 제간[고기동 사양]),
+ *  또는 「DP交換窓口に…追加」 와 「性能調整」 을 따로(건담 시작 1호기 2020/10/22). 첫째만 보면
+ *  조정 내용을 통째로 잃었다 — 캐시 607쪽에 10곳(2026-12-06 실측). 검사 wikihist_check. */
 function entryHtml(section, dateSlash) {
   if (!section) return null;
   /* 위키는 「2026/07/23」처럼 0 을 채워 적기도, 「2026/7/23」처럼 안 채우기도 한다.
      둘 다 찾아본다 — 한 꼴만 보면 멀쩡한 이력을 못 찾고 조용히 비운다. */
   const [y, mo, d] = dateSlash.split('/');
-  const cands = [
+  const cands = [...new Set([
     y + '/' + mo.padStart(2, '0') + '/' + d.padStart(2, '0'),
     y + '/' + Number(mo) + '/' + Number(d)
-  ];
-  let i = -1, used = '';
-  for (const c of cands) { const k = section.indexOf(c); if (k >= 0) { i = k; used = c; break; } }
-  if (i < 0) return null;
-  const start = section.lastIndexOf('<li>', i);
-  const from = start < 0 ? i : start;
-  /* 다음 **최상위** 날짜까지. 안쪽 <li> 에는 날짜가 안 나오므로 날짜만 보면 된다. */
-  const rest = section.slice(i + used.length);
-  const nx = rest.search(/20\d\d\/\d{1,2}\/\d{1,2}/);
-  return section.slice(from, nx < 0 ? section.length : i + used.length + nx);
+  ])];
+  const hits = [];   // [위치, 쓴 꼴]
+  for (const c of cands) {
+    for (let k = section.indexOf(c); k >= 0; k = section.indexOf(c, k + 1)) {
+      if (/\d/.test(section[k + c.length] || '')) continue;        // 2026/11/2 가 2026/11/26 에 걸리지 않게
+      hits.push([k, c]);
+    }
+  }
+  if (!hits.length) return null;
+  hits.sort((a, b) => a[0] - b[0]);
+  /* 날짜 머리(최상위 <li> 바로 뒤)인 것만 모은다. 하나도 없으면 예전처럼 첫 자리 하나만 쓴다 */
+  const head = ([k]) => { const s = section.lastIndexOf('<li', k); return s >= 0 && /^<li[^>]*>\s*$/i.test(section.slice(s, k)); };
+  const use = hits.filter(head);
+  const chunk = ([i, used]) => {
+    const start = section.lastIndexOf('<li>', i);
+    const from = start < 0 ? i : start;
+    /* 다음 **최상위** 날짜까지. 안쪽 <li> 에는 날짜가 안 나오므로 날짜만 보면 된다. */
+    const rest = section.slice(i + used.length);
+    const nx = rest.search(/20\d\d\/\d{1,2}\/\d{1,2}/);
+    return section.slice(from, nx < 0 ? section.length : i + used.length + nx);
+  };
+  return (use.length ? use : hits.slice(0, 1)).map(chunk).join('');
 }
 
 /* 태그를 지우되 글자는 남긴다. `<span id="buff">` 는 **지우기 전에** 표식으로 바꿔 둔다 —
@@ -106,12 +122,16 @@ function readPage(pageId) {
 function changesOn(pageId, ymd) {
   const html = readPage(pageId);
   if (!html) return null;
-  const sec = historySection(html);
+  return changesIn(historySection(html), ymd);
+}
+/** 「アップデート履歴」 절 + 날짜(YYYY-MM-DD) → 그 날의 조정 내역 줄 목록(검사가 캐시 없이 부른다) */
+function changesIn(sec, ymd) {
   const ent = entryHtml(sec, slashOf(ymd));
   if (!ent) return null;
   const L = entryLines(ent);
-  /* 첫 줄은 날짜 머리(「2026/07/23：性能調整」) — 날짜는 이미 아는 값이라 뺀다. */
-  return L.length ? L.slice(1) : [];
+  /* 첫 줄은 날짜 머리(「2026/07/23：性能調整」) — 날짜는 이미 아는 값이라 뺀다.
+     같은 날짜 항목을 이어 붙였으면 뒤 항목의 머리도 뺀다. */
+  return L.filter((l, i) => i > 0 && !(l.depth === 0 && /^20\d\d\/\d{1,2}\/\d{1,2}/.test(l.text)));
 }
 
 /** 기체 페이지에 적힌 **모든** 날짜 — 실제 구현일·LV 추가일을 알아내는 쪽에 쓴다. */
@@ -137,4 +157,4 @@ function datedEntries(pageId) {
   return out;
 }
 
-module.exports = { historySection, entryHtml, entryLines, changesOn, datedEntries, readPage, DATE_RE };
+module.exports = { historySection, entryHtml, entryLines, changesOn, changesIn, datedEntries, readPage, DATE_RE };

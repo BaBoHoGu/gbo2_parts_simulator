@@ -17,7 +17,7 @@ const OUT = path.join(ROOT, 'data', 'ms_history.json');
 const CACHE = path.join(ROOT, 'data', 'i18n', 'history.auto.json');
 const rd = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } };
 
-/** 한 페이지의 날짜 항목들 — 같은 날짜가 둘이어도 따로 읽는다(changesOn 은 첫째만 찾는다). */
+/** 한 페이지의 날짜 항목들 — 같은 날짜가 둘이어도 따로 읽는다(changesOn 은 같은 날짜를 하나로 이어 붙인다 — 이력 칸은 줄마다 따로 보여야 한다). */
 function entriesOf(id) {
   const html = H.readPage(id);
   if (!html) return null;
