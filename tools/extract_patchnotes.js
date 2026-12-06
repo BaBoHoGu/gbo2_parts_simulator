@@ -126,6 +126,33 @@ function applyFillOverride(date, ms, sections) {
   return { newly };
 }
 
+/** 위키 LV 별 값의 **대표 LV(첫 칸)를 공식 숫자로 맞춘다** — 공식 > 위키(2026-12-07 사용자 지시).
+ *  공식 줄은 「a」→「b」 를 대표 LV 하나로 적고, 위키 이력이 그 칸을 잘못 적는 일이 있다
+ *  (네모Ⅲ HP 17000 → 9000 — 기간 값을 붙여 넣음, 돔 캐논[단포] 롱 캐논 100 → 2000 — 1800 의 오타).
+ *  첫 칸이 공식과 다르면 그 칸만 공식 값으로 바꾸고 src 'official' 을 단다. LV2 이상은 위키 값 그대로 둔다(같은 지시).
+ *  실측: 맞춰 보는 줄 236 중 어긋남 4(배포분) — 첫 칸이 대표 LV 라는 가정이 나머지 232줄에서 다 맞았다.
+ *  @returns 바꾼 줄 [{line, was:{from,to}, now:{from,to}}] */
+function pinLv1ToOfficial(sections) {
+  const out = [];
+  const num = s => parseFloat(String(s).replace(/,/g, ''));
+  for (const s of sections || []) for (const r of s.rows || []) (r.changes || []).forEach((ln, i) => {
+    const f = (r.fill || [])[i];
+    if (!f || !Array.isArray(f.lv) || !f.lv.length) return;
+    const m = String(ln).normalize('NFKC').match(/「([\d.,]+)%?」\s*(?:→|->)\s*「([\d.,]+)%?」/);
+    if (!m) return;
+    const x = f.lv[0];
+    const fromN = String(x.from).match(/[\d.,]+/), toN = String(x.to).match(/[\d.,]+/);
+    if (fromN && toN && num(fromN[0]) === num(m[1]) && num(toN[0]) === num(m[2])) return;
+    const was = { from: x.from, to: x.to };
+    /* 위키 칸의 꼬리(%·초·「 x2」)는 남기고 숫자만 바꾼다. 숫자가 없는 칸이면 공식 글자 그대로. */
+    x.from = fromN ? String(x.from).replace(fromN[0], m[1]) : m[1];
+    x.to = toN ? String(x.to).replace(toN[0], m[2]) : m[2];
+    x.src = 'official';
+    out.push({ line: ln, was, now: { from: x.from, to: x.to } });
+  });
+  return out;
+}
+
 /** 못 채운 줄과 그 까닭 — [{s, r, l, why}]. 이미 채워진 줄(위키 · 공식 표)은 빼고, 수치가 없고 항목어가 있는 줄만 센다
  *  (jpfill_check 가 세는 줄과 같은 자). why: wait(위키에 그 날짜 항목 없음) · wikiq(위키가 「→ ?」) · weapon · key · item · pair(일본어 경로) · kr(한국어 경로).
  *  wait · wikiq 는 위키를 기다리는 것, 나머지는 짝짓기 실패(코드가 고칠 것). */
@@ -285,7 +312,7 @@ function realAddDate(ms, ourDate) {
   const nameSplit = [];   // 한국어 이름과 일본어 이름이 다른 기체를 가리킨 것
   let wikiHit = 0, wikiMiss = [];
   let fillOk = 0, fillTry = 0; const missAll = [];
-  let jpUsed = 0; const jpSkip = [];
+  let jpUsed = 0; const jpSkip = []; const lv1Pinned = [];   // 위키 대표 LV 칸을 공식 숫자로 맞춘 줄
   let jaMirrored = 0; const jaOff = [];
   const krHtml = new Map();            // 받은 한국어 공지 — 참조 데이터 단계가 다시 받지 않게
   for (const a of notices) {
@@ -332,6 +359,7 @@ function realAddDate(ms, ourDate) {
       /* 공식 조정 표(이미지)에만 있는 값 — 공식 글에는 수치가 없어 위키를 기다리던 줄(2026-11-24, 10-29 조정 10줄).
          근거 순서대로 위키 값보다 앞선다. 맞는 줄에만 단다(data/patchnote_fill.override.json). */
       const ovHit = applyFillOverride(a.date, ja, f.sections);
+      for (const p of pinLv1ToOfficial(f.sections)) lv1Pinned.push(a.date + ' ' + u.name + ' ' + p.line.trim() + ' — 위키 ' + p.was.from + '→' + p.was.to + ' ⇒ ' + p.now.from + '→' + p.now.to);
       fillOk += f.filled + ovHit.newly; fillTry += f.tried;
       /* 못 채운 줄의 까닭(2026-11-25) — 「위키 대기」 와 「짝짓기 실패」 를 가른다. 배포 검사(jpfill_check)가 짝짓기 실패만 막는다.
          위키에 그 날짜 항목이 아예 없으면 wait, 일본어 경로가 멈춘 자리는 그 까닭, 한국어 경로로 물러선 날은 kr. */
@@ -512,6 +540,10 @@ function realAddDate(ms, ourDate) {
     + (jaOff.length ? ' · 자리가 어긋나 못 담은 기체 ' + jaOff.length + '기: ' + jaOff.join(', ') : ''));
   console.log('  추가 기체 날짜 — 위키 날짜로 고친 것 ' + fixed + '건 · 우리 날짜를 그대로 쓴 것 ' + kept + '건');
   if (wikiMiss.length) console.log('  위키 수치를 못 찾은 기체 (앞 6): ' + wikiMiss.slice(0, 6).join(' | '));
+  if (lv1Pinned.length) {
+    console.log('\n  · 위키 LV 별 값의 대표 LV 를 공식 숫자로 맞춘 줄 ' + lv1Pinned.length + '건 (LV2 이상은 위키 값 그대로):');
+    for (const s of lv1Pinned) console.log('     ' + s);
+  }
   if (nameSplit.length) {
     console.log('\n  · 한국어 이름과 일본어 이름이 다른 기체를 가리킨 것 ' + nameSplit.length + '건 (한국어 이름이 겹치는 기체 — 일본어로 이었다):');
     for (const s of nameSplit) console.log('     ' + s);
