@@ -30,9 +30,12 @@ const GAME_TITLE = /機動戦士ガンダム\s*バトルオペレーション\s*
 /** 이 영상이 이 게임 영상인가(함정 ④). 제목이든 채널명이든 한 번은 나와야 한다. */
 const GAME_WORD = /バトオペ|バトルオペレーション|GBO\s*[2２]|Battle\s*Operation/i;
 
-/** 표기 차이를 지운다(함정 ②) — 전각·중점·괄호·공백·대소문자 */
+/** 표기 차이를 지운다(함정 ②) — 전각·중점·괄호·공백·대소문자.
+ *  **그리스 Ζ 는 라틴 z 로.** 자료는 「Ζガンダム」(그리스 제타)인데 제목은 「Zガンダム」·「Ｚガンダム」 이다.
+ *  NFKC 는 전각 Ｚ 만 Z 로 바꾸고 그리스 문자는 그대로 둬서, 제목의 「Zガンダム」 이 「ガンダム」 으로 읽혔다 —
+ *  Z건담 칸은 0개, 그 영상들은 **초대 건담 칸**에 들어갔다(2026-12-06, Ζ 가 든 기체 19기). */
 export const norm = (s) => String(s == null ? '' : s).normalize('NFKC')
-  .replace(/[【】［］\[\]()（）・\s‐-―\-]/g, '').toLowerCase();
+  .replace(/[Ζζ]/g, 'z').replace(/[【】［］\[\]()（）・\s‐-―\-]/g, '').toLowerCase();
 
 /** 한 기체가 제목에서 띨 수 있는 꼴들(함정 ③) */
 export function aliasesOf(name) {
@@ -217,6 +220,20 @@ export const TAKE = 9;              // 화면에 보일 개수 (사용자 결정
 export const RECENT_DAYS = 60;      // 「최신」의 경계 (사용자 결정: 2달)
 const RECENT_SLOTS = 4;             // 보통 떼어 두는 최신 자리 (9칸 중)
 const RECENT_SLOTS_PATCHED = 6;     // 갓 조정된 기체는 더 준다 (9칸 중 셋의 둘)
+
+/* 갓 조정된 기체의 받아 둔 목록이 **패치일 + 이만큼 전에** 받은 것이면, 그날이 지난 뒤 한 번 다시 받는다.
+   받아 둔 것은 30일 쓰는데, 패치 직전·당일에 받은 목록은 조정 뒤 영상을 하나도 못 담는다 —
+   유니콘 건담은 11-26 패치 당일 밤에 받아 12-26 까지 강화 전 영상만 보였다(2026-12-06).
+   패치 직후에는 해설 영상이 아직 없으니 일주일 기다린다. 다시 받은 목록은 이 날 뒤의 것이라 한 번으로 끝난다. */
+export const PATCH_SETTLE_DAYS = 7;
+
+/** 받아 둔 목록이 패치 뒤 다시 받아야 하는 것인가. patchDate 는 'YYYYMMDD'(dict.js PATCH_DATE). */
+export function patchStale(at, now, patched, patchDate) {
+  const m = String(patchDate || '').match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (!patched || !m) return false;
+  const settle = Date.UTC(+m[1], +m[2] - 1, +m[3]) + PATCH_SETTLE_DAYS * 86400e3;
+  return Number(at) < settle && now >= settle;
+}
 
 /**
  * 화면에 보일 차례 — **최신순**(사용자 결정).

@@ -14,8 +14,8 @@
 import { json, bad, CORS } from '../lib/util.js';
 import { ensureSchema } from '../lib/schema.js';
 import { MS_BASE, queryOf, filterFor, pickTop, TAKE, RECENT_DAYS,
-         pickMs, isGameVideo, whyBlocked, byNewest, isRecent, selectFor, RULES } from '../lib/videos.js';
-import { PATCHED } from '../lib/dict.js';
+         pickMs, isGameVideo, whyBlocked, byNewest, isRecent, selectFor, RULES, patchStale } from '../lib/videos.js';
+import { PATCHED, PATCH_DATE } from '../lib/dict.js';
 
 /** 받아 둔 자료를 쓸 수 있는 기간. 유튜브 약관이 30일로 묶어 둔다 — 늘리면 안 된다. */
 const VIDEO_TTL = 30 * 86400e3;
@@ -202,7 +202,8 @@ export async function onRequestGet({ request, env }) {
 
   const row = await env.DB.prepare('SELECT data, at, diag, n FROM videos WHERE ms = ?').bind(ms).first();
   const ttl = row && Number(row.n) === 0 ? EMPTY_TTL : VIDEO_TTL;
-  if (row && now - Number(row.at) < ttl) {
+  /* 갓 조정된 기체가 패치 직전·직후에 받아 둔 목록이면 일주일 뒤 한 번 다시 받는다(lib patchStale) */
+  if (row && now - Number(row.at) < ttl && !patchStale(row.at, now, PATCHED.has(ms), PATCH_DATE)) {
     return json({ ok: true, ms, cached: true, at: Number(row.at), videos: byNewest(JSON.parse(row.data)),
       ...(want.why && row.diag ? { diag: JSON.parse(row.diag) } : {}) });
   }

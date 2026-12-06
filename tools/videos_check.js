@@ -50,7 +50,20 @@ const ok = (label, good, extra) => {
       notMs: 'ガンダム', wantMs: 'νガンダム［DFF装備］' },
     { why: '육전형 건담 WR 이 본체 칸으로',
       title: '「バトオペ2」継続的な高火力投射!陸戦型ガンダム［WR装備］LV5!',
-      notMs: '陸戦型ガンダム', wantMs: '陸戦型ガンダム［WR装備］' }
+      notMs: '陸戦型ガンダム', wantMs: '陸戦型ガンダム［WR装備］' },
+    /* 자료는 그리스 Ζ, 제목은 라틴 Z · 전각 Ｚ — Z건담 칸이 0개였고 그 영상들이 초대 건담 칸에 들어갔다(2026-12-06) */
+    { why: 'Zガンダム(라틴 Z)이 초대 ガンダム 칸으로',
+      title: '【バトオペ2】覚醒Z芸人！全くの別物になったZガンダムが強すぎるわｗｗ【機動戦士ガンダムバトルオペレーション2】',
+      notMs: 'ガンダム', wantMs: 'Ζガンダム' },
+    { why: 'Ｚガンダム３号機Ａ型(전각)이 초대 ガンダム 칸으로',
+      title: '【バトオペ2】強化された格闘火力がとんでもない！！攻撃性能が650でもピカイチになったホワイトゼータ【Ｚガンダム３号機Ａ型】',
+      notMs: 'ガンダム', wantMs: 'Ζガンダム3号機A型' },
+    { why: '強化型ZZガンダム 이 초대 ガンダム 칸으로',
+      title: '【バトオペ2】1200%チャー格に12%バルカンは流石に強い！！格補115＋教コン特格は気持ち良いねぇ～【強化型ＺＺガンダム】',
+      notMs: 'ガンダム', wantMs: '強化型ΖΖガンダム' },
+    { why: 'ZZガンダム 이 Zガンダム 칸으로 묻히지 않는다',
+      title: '『バトオペ２』ZZガンダム！強化され過ぎて遂に成った主人公機！いっけぇー背部ミサイルポッド',
+      notMs: 'Ζガンダム', wantMs: 'ΖΖガンダム' }
   ];
   for (const c of LEAKED) {
     const got = pickMs(c.title);
@@ -361,6 +374,23 @@ const ok = (label, good, extra) => {
     const r2 = insuredFrom(fake, { now: NOW, live: new Set(['어제LV']) });
     ok('자료에 없는 이름은 버린다', r2.list.join(',') === '어제LV' && r2.dropped === 2,
       { 남은것: r2.list, 버린수: r2.dropped });
+  }
+
+  /* ── 패치 뒤 한 번 다시 받기 (2026-12-06) ─────────────────────────
+     유니콘 건담은 11-26 패치 당일 밤에 받은 목록을 30일 썼다 — 강화 뒤 영상이 12-26 까지 못 들어온다. */
+  {
+    const { patchStale, PATCH_SETTLE_DAYS } = V;
+    ok('patchStale 이 있다', typeof patchStale === 'function');
+    if (typeof patchStale === 'function') {
+      const D = (s) => Date.parse(s + 'T00:00:00Z'), day = 86400e3;
+      const settle = D('2026-11-26') + PATCH_SETTLE_DAYS * day;
+      ok('패치 당일에 받은 목록은 일주일 뒤 다시 받는다 (유니콘 건담 11-26 23:51)',
+        patchStale(Date.parse('2026-11-26T23:51:23Z'), D('2026-12-06'), true, '20261126') === true);
+      ok('   일주일이 안 지났으면 아직 안 받는다', patchStale(D('2026-11-26'), settle - 1, true, '20261126') === false);
+      ok('   다시 받은 목록(그날 뒤)은 또 받지 않는다 — 한 번으로 끝난다', patchStale(settle + 1, D('2026-12-20'), true, '20261126') === false);
+      ok('   조정 안 된 기체는 받지 않는다', patchStale(D('2026-11-26'), D('2026-12-06'), false, '20261126') === false);
+      ok('   패치 날짜를 모르면 받지 않는다', patchStale(D('2026-11-26'), D('2026-12-06'), true, '') === false);
+    }
   }
 
   console.log('\n' + pass + ' PASS / ' + fail + ' FAIL');

@@ -231,11 +231,15 @@ const call = (mod, env, ms) =>
       const day8 = Date.now() - 8 * 86400e3, day3 = Date.now() - 3 * 86400e3;
       const cases = [['0개 · 8일 전 → 다시 받는다', 0, day8, true], ['0개 · 3일 전 → 받아 둔 것', 0, day3, false],
         ['5개 · 8일 전 → 받아 둔 것(30일)', 5, day8, false]];
+      /* 조정 안 된 기체로 잰다 — 갓 조정된 기체는 「패치 뒤 한 번 다시 받기」(⑧)가 따로 걸린다.
+         ドム 이 11-26 조정 목록에 들어 8일 전 목록이 다시 받혀 이 단정이 울었다(2026-12-06, 자가 맞고 자료가 낡았던 경우) */
+      const Dd = await import(u('functions/lib/dict.js'));
+      const quiet = ['ドム', 'ザクⅡ', 'ジム', 'ザクⅠ'].find(n => !Dd.PATCHED.has(n));
       for (const [lb, n, at, refetch] of cases) {
         const envX = { DB: fakeDB(), YT_API_KEY: 'dummy' };
-        envX.DB._videos.set('ドム', { data: '[]', n, at, diag: null });
+        envX.DB._videos.set(quiet, { data: '[]', n, at, diag: null });
         const before = calls.length;
-        await call(mod, envX, 'ドム');
+        await call(mod, envX, quiet);
         ok('빈 결과 재수신 — ' + lb, (calls.length > before) === refetch, { 추가호출: calls.length - before });
       }
     }
@@ -299,6 +303,29 @@ const call = (mod, env, ms) =>
       ok('상세 조회를 50개 이하로 끊는다', seen.length > 0 && seen.every(n => n <= 50), { 끊은크기: seen });
       ok('끊어 받은 것이 전부 쓰인다', j7.diag == null || j7.videos.length === 6, { 개수: j7.videos.length });
       ok('50을 넘겨 거절당하지 않았다', !j7.err, j7.err);
+    }
+    /* ⑧ 갓 조정된 기체가 패치 당일에 받아 둔 목록 — 일주일이 지나면 **처리기가 실제로** 다시 받는가(2026-12-06).
+       유니콘 건담은 11-26 밤에 받은 목록을 30일 썼다. 사전(dict.js)의 PATCHED · PATCH_DATE 를 그대로 쓴다. */
+    {
+      const D = await import(u('functions/lib/dict.js'));
+      const pd = String(D.PATCH_DATE || '').match(/^(\d{4})(\d{2})(\d{2})$/);
+      const ms = [...D.PATCHED][0];
+      if (!pd || !ms) console.log('  (건너뜀) 사전에 패치 날짜·조정 기체가 없다');
+      else {
+        const t0 = Date.UTC(+pd[1], +pd[2] - 1, +pd[3]) + 23 * 3600e3;     // 패치 당일 밤
+        const settled = Date.now() >= Date.UTC(+pd[1], +pd[2] - 1, +pd[3]) + 7 * 86400e3;
+        const db = fakeDB();
+        db._videos.set(ms, { data: JSON.stringify([{ id: 'old', title: 't', at: '2026-01-01T00:00:00Z' }]), n: 1, at: t0 });
+        const c8 = []; globalThis.fetch = fakeFetch(c8);
+        const r8 = await call(mod, { DB: db, YT_API_KEY: 'dummy' }, ms);
+        const j8 = await r8.json();
+        if (settled) ok('패치 당일에 받아 둔 목록을 일주일 뒤 다시 받는다 (' + ms + ')', c8.length > 0 && !j8.cached, { 부른횟수: c8.length, cached: j8.cached });
+        else ok('패치 뒤 일주일 전에는 받아 둔 것을 쓴다 (' + ms + ')', c8.length === 0 && j8.cached === true, { 부른횟수: c8.length });
+        /* 다시 받은 뒤에는 또 받지 않는다 */
+        const c9 = []; globalThis.fetch = fakeFetch(c9);
+        const r9 = await call(mod, { DB: db, YT_API_KEY: 'dummy' }, ms);
+        ok('   다시 받은 다음에는 받아 둔 것을 쓴다', c9.length === 0 && (await r9.json()).cached === true, { 부른횟수: c9.length });
+      }
     }
   } finally {
     globalThis.fetch = realFetch;
