@@ -1,5 +1,5 @@
 {
- "pickupsUpdated": "2026-12-06",
+ "pickupsUpdated": "2026-12-07",
  "pickups": [
   {
    "name": "마히로",
@@ -155,7 +155,7 @@
    "url": "https://bo2.ggame.jp/kr/info/?p=198652"
   }
  ],
- "steamUpdated": "2026-12-06",
+ "steamUpdated": "2026-12-07",
  "steamNews": [
   {
    "name": "걍 개량형",
@@ -191,34 +191,6 @@
    "end": "2026-11-19",
    "tokens": 120,
    "url": "https://store.steampowered.com/news/app/1367080/view/713417933269762337?l=koreana"
-  },
-  {
-   "name": "더블오라이저 LV1 & LV2",
-   "start": "2026-11-05",
-   "end": "2026-11-12",
-   "tokens": null,
-   "url": "https://store.steampowered.com/news/app/1367080/view/714543305674719235?l=koreana"
-  },
-  {
-   "name": "더블오라이저 LV2",
-   "start": "2026-11-05",
-   "end": "2026-11-12",
-   "tokens": 180,
-   "url": "https://store.steampowered.com/news/app/1367080/view/714543305674719235?l=koreana"
-  },
-  {
-   "name": "커스텀 파츠",
-   "start": "2026-11-05",
-   "end": "2026-11-12",
-   "tokens": null,
-   "url": "https://store.steampowered.com/news/app/1367080/view/714543305674719235?l=koreana"
-  },
-  {
-   "name": "기라 줄루(CM)",
-   "start": "2026-11-05",
-   "end": "2026-11-12",
-   "tokens": 120,
-   "url": "https://store.steampowered.com/news/app/1367080/view/714543305674719235?l=koreana"
   }
  ]
 }
