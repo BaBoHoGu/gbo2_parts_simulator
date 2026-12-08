@@ -417,6 +417,14 @@
         debuffs: debuffsOf(w)
       });
     }
+    // 동시 사격 도합 — 화면 무장 표와 **같은 함수**(volleyGroupsOf), 한 발 값도 위 fin 과 같은 자로 잰다
+    out.volleys = volleyGroupsOf(list, (w, base) => {
+      const kind = dmgKey(w) === 'melee' ? 'melee' : 'shoot';
+      return {
+        noSk: weaponHitDamage(w, base, corrBare[dmgKey(w)] || 0, wm, [], postureEtc(w)),
+        withSk: weaponHitDamage(w, base, corr[dmgKey(w)] || 0, wm, skillDmgPctList(kind), postureEtc(w) + skEtc(w))
+      };
+    });
     return out;
   }
 
@@ -745,7 +753,16 @@
     content(measure, false);
     const panelH = Math.max(leftBottom, rightBottom) - panelTop + IP;
     const wpTop = panelTop + panelH + GAP;
-    const wpRowH = 34, wpH = showW ? IP + 26 + 22 + weapons.length * wpRowH + IP - 8 : 0;
+    /* 동시 사격 도합 — 무장 표 맨 아래에 묶음마다 한 덩이(제목 줄 · 내역 · 참고). 내역·참고는 카드 폭에서 줄을 바꾸므로
+       높이를 미리 재 둔다(1패스와 같은 글꼴로). */
+    const vMaxW = W - 2 * PAD - 2 * IP - 16;
+    const vLayout = showW ? (weapons.volleys || []).map(v => {
+      const br = wrapLines(measure, v.breakdown, fnt(10), vMaxW);
+      const nt = v.notes.length ? wrapLines(measure, v.notes.join(' · '), fnt(10), vMaxW) : [];
+      return { v, br, nt, h: 24 + br.length * 15 + nt.length * 15 + 14 };
+    }) : [];
+    const vH = vLayout.length ? 10 + vLayout.reduce((s, x) => s + x.h, 0) : 0;
+    const wpRowH = 34, wpH = showW ? IP + 26 + 22 + weapons.length * wpRowH + vH + IP - 8 : 0;
     const contentBottom = showW ? wpTop + wpH : panelTop + panelH;
     const footerY = contentBottom + 22;
     const H = Math.ceil(footerY + PAD - 6);
@@ -917,6 +934,26 @@
         dpair(wp.range, cRange, cRange - cStg - 6, dim(wp.range));
         dpair(wp.reload, cRel, cRel - cRange - 6, dim(wp.reload));
       });
+      // 동시 사격 도합 — 화면 무장 표의 「동시 사격 도합」 줄과 같은 값(volleyGroupsOf)
+      if (vLayout.length) {
+        let vy = wy + weapons.length * wpRowH + 10;
+        for (const { v, br, nt, h } of vLayout) {
+          ctx.fillStyle = CO.panel2;
+          ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(wx0, vy, wR - wx0, h - 8, 8); else ctx.rect(wx0, vy, wR - wx0, h - 8); ctx.fill();
+          ctx.strokeStyle = CO.line; ctx.lineWidth = 1; ctx.stroke();
+          const tx = wx0 + 8;
+          let x = tx, y = vy + 17;
+          const seg = (t, font, col) => { dtext(t, x, y, font, col); ctx.font = font; x += ctx.measureText(t).width + 6; };
+          seg('동시 사격 도합', fnt(12, '700'), CO.accent);
+          seg(v.tot.toLocaleString(), fnt(13, '700'), CO.text);
+          if (v.gain) seg('(' + (v.gain > 0 ? '+' : '') + v.gain.toLocaleString() + ')', fnt(11, '700'), v.gain > 0 ? CO.ok : CO.bad);
+          if (v.skGain) seg('(' + (v.skGain > 0 ? '+' : '') + v.skGain.toLocaleString() + ')', fnt(11, '700'), skillCol);
+          y += 4;
+          for (const ln of br) { y += 15; dtext(ln, tx, y, fnt(10), CO.muted); }
+          for (const ln of nt) { y += 15; dtext(ln, tx, y, fnt(10), CO.dim); }
+          vy += h;
+        }
+      }
     }
 
     // 푸터

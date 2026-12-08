@@ -106,6 +106,30 @@ const readTable = pg => pg.evaluate(() => [...document.querySelectorAll('#weapon
     check('내역의 합이 도합과 같다', sum === t, sum + ' vs ' + t);
     check('묶음 마지막 무장(머리 발칸 일제 사격) 바로 아래에 붙는다', /머리 발칸.*일제 사격/.test(rows[vi - 1].nm), rows[vi - 1].nm);
     check('사거리가 짧은 무장을 적는다', /250m/.test(v.note), v.note);
+
+    // 이미지 상세 카드 맨 아래에도 같은 도합이 실린다(2026-12-08) — 캔버스 글자는 밖에서 못 읽어 fillText 를 적어 둔다
+    await pg.evaluate(() => {
+      const P = CanvasRenderingContext2D.prototype, orig = P.fillText;
+      window.__ft = [];
+      P.fillText = function (t, x, y, ...rest) { if (window.__ft && this.canvas.width > 2000) window.__ft.push({ t: String(t), y }); return orig.call(this, t, x, y, ...rest); };
+    });
+    await pg.evaluate(() => document.querySelector('#pngBtn').click());
+    await sleep(200);
+    await pg.evaluate(() => { const it = [...document.querySelectorAll('.png-menu-item')][1]; if (it) it.click(); });
+    await sleep(2500);
+    const ft = await pg.evaluate(() => { const f = window.__ft || []; window.__ft = null; return f; });
+    const lb = ft.find(f => f.t === '동시 사격 도합');
+    check('상세 카드에 「동시 사격 도합」 이 있다', !!lb, ft.length + '개 글자');
+    if (lb) {
+      const totTx = (v.tot.match(/^[\d,]+/) || [])[0];
+      check('카드의 도합이 무장 표와 같다', ft.some(f => f.y === lb.y && f.t === totTx), totTx);
+      const lastRowY = Math.max(...ft.filter(f => /머리 발칸|일제 사격/.test(f.t) && f.y < lb.y).map(f => f.y));
+      const footY = Math.max(...ft.filter(f => f.t === 'GBO2 커스텀 파츠 시뮬레이터').map(f => f.y));
+      check('무장 행 아래 · 바닥글 위에 있다', lb.y > lastRowY && lb.y < footY, lastRowY + ' < ' + lb.y + ' < ' + footY);
+      check('카드에 내역이 실린다', ft.some(f => f.y > lb.y && f.y < footY && /×12/.test(f.t)));
+    }
+    await pg.evaluate(() => { const c = document.querySelector('#pngModal .close, #pngClose, dialog[open] .modal-close'); if (c) c.click(); else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    await sleep(300);
   }
 
   // 플린트 — 연동 사격, 「実質3発」 을 기준 무장 전탄으로 곱하지 않는다
