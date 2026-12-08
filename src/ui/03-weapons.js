@@ -657,10 +657,14 @@
     return null;
   }
   // skillOn: 「スキル発動中、…」 처럼 조건이 붙은 조각까지 셀까 — 대결이 weaponSkillOn 으로 넘긴다. 표는 평소 값.
+  /** 이 무장 **자신의** 발사 표기만 — 「※連動により実質3発同時発射」(플린트 120mm 머신건)는 함께 나가는
+   *  다른 무장 둘까지 센 발수다. 그대로 읽으면 120 이 세 발로 셈해져 전탄 360 이 됐다(실제는 120+80+100, 2026-12-08). */
+  const ownFireNote = w => String((w && w.info && w.info['備考']) || '')
+    .split(' / ').filter(s => !/連動により/.test(s)).join(' / ');
   function fireMult(w, skillOn) {
     const empty = { nc: null, ch: null };
     if (!w || w.type === 'melee') return empty;
-    const note = (w.info && w.info['備考']) || '';
+    const note = ownFireNote(w);
     // 조사(照射)·지속 폭발: 최대 N 히트 — 지속이라 두 칸 공통.
     // 히트 수만 읽고 끝내면 여러 발을 쏘는 무장의 몫이 통째로 빠진다(펀넬x6 조사 = 6발 × 5히트).
     // 발수는 두 가지로 적히는데 **같은 뜻**이라 하나만 센다:
@@ -1033,6 +1037,7 @@
       ? [...list0].sort((a, b) => weaponSortKey(b, state.weaponSort, sortCtx) - weaponSortKey(a, state.weaponSort, sortCtx))
       : list0;
 
+    const rowOf = new Map();               // 무장 → 그 행(동시 사격 도합을 묶음 끝에 붙이려고)
     for (const w of list) {
       const lv = weaponLevel(w);
       const d = lv ? w.levels[lv] : null;
@@ -1263,8 +1268,64 @@
       // 누르면 위키 설명 전체를 펼친다
       row.onclick = () => toggleWeaponDetail(row, w, d, lv);
       box.append(row);
+      rowOf.set(w, row);
       // 파츠를 갈아 끼우면 목록을 다시 그리므로, 펼쳐 둔 무장은 여기서 되살린다
       if (state.openWeapons.includes(w.name)) openWeaponDetail(row, w, d, lv);
+    }
+
+    /* 동시 사격 도합 — 방아쇠 하나에 함께 나가는 무장 묶음(core.linkedFireGroups)의 전탄 합.
+       무장마다 위 행과 **같은 자**(weaponHitDamage · fireMult)로 재서 더한다 — 따로 셈하면 행과 도합이 갈라진다.
+       위키 표가 「N発連続発射」 로 적은 발수도 센다(행의 전탄은 연속 발사를 안 곱하지만, 묶음은 한 번 쏘면 다 나간다).
+       고정 피해(소이)는 시간에 걸쳐 들어가는 몫이라 도합에 넣지 않고 옆에 따로 적는다(행의 「고정」 표기와 같은 방식). */
+    const volleyPart = w => {
+      const lv = weaponLevel(w);
+      const d = lv ? w.levels[lv] : null;
+      const charged = !!d && d.power == null;
+      const base = d ? (charged ? d.powerCharged : d.power) : null;
+      if (base == null) return { w, none: true };
+      const m = fireMult(w);
+      const cell = charged ? m.ch : m.nc;
+      const n = cell ? cell.n : shotCountOf(ownFireNote(w));
+      const kind = dmgKey(w) === 'melee' ? 'melee' : 'shoot';
+      const noSk = weaponHitDamage(w, base, corrBare[dmgKey(w)] || 0, wm, [], postureEtcA(w));
+      const withSk = weaponHitDamage(w, base, corr[dmgKey(w)] || 0, wm, skillDmgPctList(kind), postureEtcA(w) + skEtcOf(w));
+      const rng = String(wField(d, w.info || {}, '射程') || '');
+      return { w, base, n, noSk, withSk, fx: fixedDamageWithParts(w, state.equipped), range: rng, rangeM: Number((rng.match(/(\d+)/) || [])[1]) || null };
+    };
+    for (const g of C.linkedFireGroups(list)) {
+      const ws = [g.lead, ...g.members];
+      if (!ws.every(w => rowOf.has(w))) continue;   // 모드 칸으로 일부가 숨었다 — 반쪽 합은 안 적는다
+      const parts = ws.map(volleyPart);
+      const ok = parts.filter(p => !p.none);
+      if (!ok.length) continue;
+      const tot = ok.reduce((s, p) => s + p.base * p.n, 0);
+      const gain = ok.reduce((s, p) => s + (p.noSk - p.base) * p.n, 0);
+      const skGain = ok.reduce((s, p) => s + (p.withSk - p.noSk) * p.n, 0);
+
+      const vb = el('div', 'w-volley');
+      vb.append(el('span', 'wv-lb', '동시 사격 도합'));
+      const tv = el('span', 'wv-tot', tot.toLocaleString());
+      if (gain) tv.append(el('span', gain > 0 ? 'w-gain' : 'w-loss', ' (' + (gain > 0 ? '+' : '') + gain.toLocaleString() + ')'));
+      if (skGain) tv.append(el('span', 's-gain' + sCls, ' (' + (skGain > 0 ? '+' : '') + skGain.toLocaleString() + ')'));
+      vb.append(tv);
+      const br = el('span', 'wv-parts');
+      br.append(document.createTextNode(parts.map(p => T.weaponName(p.w.name) + ' '
+        + (p.none ? '값 없음' : p.base.toLocaleString() + (p.n > 1 ? '×' + p.n : ''))).join(' + ')));
+      vb.append(br);
+      const notes = [];
+      if (ok.length < parts.length) notes.push('값 없는 무장은 합에서 뺐습니다');
+      const fxs = ok.filter(p => p.fx);
+      if (fxs.length) notes.push('고정 피해 별도 ' + fxs.map(p => '+' + (p.fx.ranged ? p.fx.total.toLocaleString() + '~' + p.fx.totalMax.toLocaleString() : p.fx.total.toLocaleString())).join(' · '));
+      const maxR = Math.max(...ok.map(p => p.rangeM || 0));
+      const short = ok.filter(p => p.rangeM && p.rangeM < maxR);
+      if (short.length) notes.push('사거리 ' + short.map(p => T.weaponName(p.w.name) + ' ' + p.range).join(' · ') + ' — 그보다 멀면 빠집니다');
+      if (notes.length) vb.append(el('span', 'wv-note', notes.join(' · ')));
+      vb.title = '「' + T.weaponName(g.lead.name) + '」 을 쓰면 함께 나가는 무장까지 전탄이 맞았을 때의 합입니다.\n'
+        + '무장마다 위 행과 같은 보정(사격 보정 · 파츠 · 스킬)으로 셉니다. 상대 내성은 넣지 않습니다.';
+      // 묶음의 마지막 행 뒤(펼친 상세가 있으면 그 뒤)에 붙인다
+      const lastRow = ws.map(w => rowOf.get(w)).reduce((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) ? b : a);
+      const anchor = lastRow.nextElementSibling && lastRow.nextElementSibling.classList.contains('weapon-detail') ? lastRow.nextElementSibling : lastRow;
+      anchor.after(vb);
     }
     applyWeaponFold();
     markWeaponScroll();

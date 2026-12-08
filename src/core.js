@@ -344,6 +344,43 @@ function hpPhaseSteps({ startFrac, dmgFracAt, keyAt, maxN = 500 }) {
  * 꼴은 둘 — HP 형(누적 HP 소진) · 문턱형(한 방이 N 이상일 때만 탄 1발 소모, 미만은 몇 번이고 무효).
  * 「사격만 막는가」 는 備考에 없어 data/barrier.override.json(위키 근거)이 w.barrier 로 붙인다.
  * 맞는 쪽 피해 경감 스킬·파츠가 배리어에도 걸리는지는 원문에 없어 **걸지 않는다**(내성·상성·배리어 −N% 만). */
+/**
+ * 함께 나가는 무장 묶음 — 방아쇠 하나에 다른 무장이 같이 나가는데, 위키 무장 표에는 따로 적힌 것.
+ * 무장 표가 묶음 끝에 「동시 사격 도합」 을 붙인다(2026-12-08, 사용자가 범위를 정함: 아래 두 꼴만).
+ *   ① 備考 「X で同時使用」 · 「X 内で同時使用」 → X 가 기준 무장(풀 아머 건담[타입 B] 일제 사격 · FA 인게이지[A플랜] ·
+ *      F90[S타입] · 플린트의 [연동 사격])
+ *   ② 備考 「…連動して自動発射」 + 이름 「Y（○○部分）」 → 같은 Y 의 다른 「（○○部分）」 이 기준(고트라탄 리미터 해제)
+ * 넣지 않는 것: 「兵装「X」使用時に発射」(프리덤 — 기준 무장이 합계를 이미 든다), 격투에 붙어 나가는 것(F90I · 리젤 C형),
+ * 「15秒間自機の攻撃行動とともに自動攻撃」 하는 [연동] 비트류(따로 켜 두는 무장).
+ * @returns {Array<{lead:object, members:object[]}>} members 는 lead 를 뺀 것, 넘겨받은 순서
+ */
+function linkedFireGroups(weapons) {
+  const list = (weapons || []).filter(Boolean);
+  const nk = s => String(s || '').normalize('NFC').trim();
+  const byName = new Map(list.map(w => [nk(w.name), w]));
+  const leadOf = new Map();
+  for (const w of list) {
+    const segs = String((w.info && w.info['備考']) || '').split(/\s*\/\s*/);
+    let lead = null;
+    for (const s of segs) {
+      const m = s.match(/^(.+?)(?:内)?で同時使用$/);
+      if (m && byName.has(nk(m[1]))) { lead = byName.get(nk(m[1])); break; }
+    }
+    if (!lead && segs.some(s => /連動して自動発射/.test(s))) {
+      const m = nk(w.name).match(/^(.+)（[^（）]+部分）$/);
+      const sib = m ? list.filter(x => x !== w && nk(x.name).startsWith(m[1] + '（') && /部分）$/.test(nk(x.name))) : [];
+      if (sib.length === 1) lead = sib[0];
+    }
+    if (lead && lead !== w) leadOf.set(w, lead);
+  }
+  const groups = [];
+  for (const w of list) {
+    if (leadOf.has(w) || ![...leadOf.values()].includes(w)) continue;
+    groups.push({ lead: w, members: list.filter(x => leadOf.get(x) === w) });
+  }
+  return groups;
+}
+
 const BARRIER_HP_RE = /バリアのHP[：:]\s*(\d+)/;
 const BARRIER_THR_RE = /(\d+)\s*以上のダメージを受けた時、弾数1発消費/;
 function barrierOf(w) {
@@ -1213,7 +1250,7 @@ const GBO2Core = {
   CATEGORY_ALL, EXPANSION_NONE,
   zeroStats, msLevel, skillStatBonusOf, getBaseStats, initializeLimits, hasTransform, TRANSFORM_FIELD,
   calcSlots, calcStats, checkEquip, conflictsWithMovement, categoryRestricted, categoryOfPart,
-  durabilityOf, ARMOR_KEY_OF, partDamageCuts, partHitCuts, applyHitCuts, hpGateOf, hpGateOn, HP_AND_RE, hpGateTarget, hpPhaseSteps, hpAutoGate, skillRowsHpGate, hpBands, barrierOf, barrierBlocks, barrierShots, staggerDmgFactor, cutApplies,
+  durabilityOf, ARMOR_KEY_OF, partDamageCuts, partHitCuts, applyHitCuts, hpGateOf, hpGateOn, HP_AND_RE, hpGateTarget, hpPhaseSteps, hpAutoGate, skillRowsHpGate, hpBands, linkedFireGroups, barrierOf, barrierBlocks, barrierShots, staggerDmgFactor, cutApplies,
   THRUSTER_TBL, THR_RECOVER, isTankMs, thrusterCol, thrusterPartFx, boostSecOf, boostSecFrom,
   expansionShieldHp,
   effectConflict, partBase, MS_RENAMED, msRenamed
