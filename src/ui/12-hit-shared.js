@@ -147,7 +147,7 @@
       ? `임계 ${mods.threshold}% ÷ 히트당 ${per}%${stepTxt}`
         + (st.pellets > 1 ? ` · 1발=${st.pellets}히트 → 약 ${Math.ceil(n / st.pellets)}발` : '')
       : (st.pct > 0 ? `누적치 ${st.pct}%${stepTxt} → 0 — 이 무장으론 경직 안 됨` : '누적치 0% (경직값 없음)');
-    return { hits: n, perHit: per, value, note };
+    return { hits: n, perHit: per, threshold: mods.threshold, value, note };
   }
 
   const pageIdOf = ms => (String(ms && ms.wiki_url || '').match(/pages\/(\d+)\.html/) || [])[1];
@@ -300,6 +300,10 @@
         const c = charged ? (m.ch || m.nc) : m.nc;
         return (c && c.n) || 1;
       },
+      /* 동시 사격 묶음 안에서의 히트 수 — 무장 표 「동시 사격 도합」 과 같은 자(volleyHitsOf). */
+      volleyHits: (w, charged, skillOn) => volleyHitsOf(w, charged, skillOn),
+      /** 그 LV 의 사거리 원문 — 묶음의 「그보다 멀면 빠집니다」 알림(무장 표와 같은 칸) */
+      weaponRange: (w, lv) => String(wField(w.levels && w.levels[lv], w.info || {}, '射程') || ''),
       /* 피해 경감 스킬 — 스킬 하나에 경감이 여럿이면 칩도 여럿.
          `ko` 는 staggerSkillsOf 가 이미 번역해 준다(skTr 를 두 번 부르지 않는다).
          form 은 그 쪽이 고른 모드(side.form) — 통상 / 변형·변신·시스템 발동. (예전엔 'normal' 로 박혀 있었다) */

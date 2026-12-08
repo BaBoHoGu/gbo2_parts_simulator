@@ -984,6 +984,13 @@
    * 고정 피해(소이)는 시간에 걸쳐 들어가는 몫이라 합에 넣지 않고 notes 에 따로 적는다(행의 「고정」 표기와 같은 방식).
    * @returns {Array<{lead, ws, tot, gain, skGain, breakdown:string, notes:string[]}>}
    */
+  /** 묶음 안에서 이 무장이 방아쇠 한 번에 내는 히트 수 — 무장 표 · 이미지 카드 · 대결이 같이 쓴다.
+   *  fireMult 의 전탄이 있으면 그것, 없으면 「N発連続発射」 까지 센다(묶음은 한 번 쏘면 다 나간다). */
+  function volleyHitsOf(w, charged, skillOn) {
+    const m = fireMult(w, skillOn);
+    const cell = charged ? m.ch : m.nc;
+    return cell ? cell.n : shotCountOf(ownFireNote(w));
+  }
   function volleyGroupsOf(list, hitOf) {
     const part = w => {
       const lv = weaponLevel(w);
@@ -991,9 +998,7 @@
       const charged = !!d && d.power == null;
       const base = d ? (charged ? d.powerCharged : d.power) : null;
       if (base == null) return { w, none: true };
-      const m = fireMult(w);
-      const cell = charged ? m.ch : m.nc;
-      const n = cell ? cell.n : shotCountOf(ownFireNote(w));
+      const n = volleyHitsOf(w, charged);
       const h = hitOf(w, base);
       const rng = String(wField(d, w.info || {}, '射程') || '');
       return { w, base, n, noSk: h.noSk, withSk: h.withSk, fx: fixedDamageWithParts(w, state.equipped), range: rng, rangeM: Number((rng.match(/(\d+)/) || [])[1]) || null };

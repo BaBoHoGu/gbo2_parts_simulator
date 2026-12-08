@@ -28,6 +28,9 @@
  * @param o.variant     격투 상태 라벨 ('헤비어택' · '퍼지 후' 등) — 없으면 첫 상태
  * @param o.air         공중 격투 켜기
  * @param o.shield      맞는 쪽 「실드로 막음」 켜기
+ * @param o.barrier     맞는 쪽 「🌀 배리어로 막음」 켜기
+ * @param o.volley      false 면 동시 사격 묶음을 「이 무장만」 으로(기본은 묶음 전체)
+ * @param o.hp          맞는 쪽 시작 HP(%)
  * @param o.defs        맞는 쪽이 켤 방어 스킬 이름 배열
  * @param o.buffs       공격 측이 켤 버프 스킬 이름 배열
  * @param o.exp         확장 스킬 (양쪽 모두)
@@ -81,9 +84,13 @@ async function measure(pg, o) {
     if (!keepMine) S.L.exp = q.exp || C.EXPANSION_NONE;
     S.R.exp = q.exp || C.EXPANSION_NONE;
     S.L.posture = 'stand'; S.R.posture = 'stand'; S.L.scope = false; S.R.scope = false;
+    S.L.volley = true; S.R.volley = true;           // 동시 사격 묶음 — 기본은 묶음 전체
     const from = q.from || 'L';
     const A = from === 'L' ? S.L : S.R, B = from === 'L' ? S.R : S.L;
+    S.L.barrierOn = false; S.R.barrierOn = false;
     if (q.shield) B.shieldOn = true;
+    if (q.barrier) B.barrierOn = true;               // 맞는 쪽 「🌀 배리어로 막음」
+    if (q.volley === false) A.volley = false;        // 「이 무장만」
     if (q.form) A.form = q.form;            // 공격 측 모드 'transform'
     if (q.foeForm) B.form = q.foeForm;      // 맞는 쪽 모드
     if (q.corr) for (const k of ['shoot', 'melee']) if (k in q.corr) A.corr[k] = q.corr[k];
@@ -146,12 +153,19 @@ async function measure(pg, o) {
       내성: r.armor, 방향: r.dirTxt, 구간: !!r.bands, 집속: !!r.charged, 모드: r.mode,
       집속필수: !!(r.wp.modes && r.wp.modes.length && !r.wp.modes[0].ok),
       공중: r.air ? r.air.pct : null,
-      실드: r.shield ? { 이름: r.shield.name, HP: r.shield.hp, 발수: r.shield.hits, 메모: r.shield.note } : null,
+      실드: r.shield ? { 이름: r.shield.name, HP: r.shield.hp, 발수: r.shield.hits, 메모: r.shield.note, 한방아쇠: r.shield.per } : null,
+      배리어: r.barrier ? { 막음: r.barrier.blocked, 한히트HP: r.barrier.bhHp, 방아쇠: r.barrier.triggers, 합계: r.barrier.total } : null,
       경직: r.stg ? { 히트: r.stg.hits, 값: r.stg.value, 설명: r.stg.note } : null,
       경감목록: (r.cuts || []).map(c => c.scope + ':' + c.pct),
       // 완충재 무시(10월) — 무장이 상대 완충재 스킬을 안 받는가 · 경감마다 이름과 무시 여부
       완충재무시: r.bi ? { 조건: r.bi.when, 특수만: r.bi.special, 적용: !!r.biOn } : null,
-      경감이름: (r.cutList || []).map(c => c.label + ' −' + c.pct + '%' + (c.ignored ? ' (무시)' : ''))
+      경감이름: (r.cutList || []).map(c => c.label + ' −' + c.pct + '%' + (c.ignored ? ' (무시)' : '')),
+      // 동시 사격 묶음 전체(r.volley) — 무장마다 한 히트 · 히트 수 · HP
+      묶음: r.volley && r.volley.rows ? { 발수: r.volley.shots, HP눈금: r.volley.perHp, 같은내구: r.volley.sameEff,
+        경직: r.volley.stg || null, 실드: r.volley.shield || null, 배리어: r.volley.barrier || null, 알림: r.volley.notes,
+        무장: r.volley.rows.map(x => ({ 이름: x.wp.w.name, 속성: x.r.wp.attr, 한방: x.r.hit, 히트: x.n, 고정: x.r.fixed,
+          한발: x.per, HP: x.perHp, 내구: x.r.eff, 내성: x.r.armor, 경직히트당: x.r.stg ? x.r.stg.perHit : null })) }
+        : (r.volley ? { 꺼짐: true } : null)
     };
     /* 어느 방향 카드를 읽어야 하는지 알려 준다 — 첫 카드는 늘 L→R 이라,
        오른쪽에서 쏘게 세운 자가 그걸 읽으면 **빈 안내문**을 읽는다(실제로 그랬다). */

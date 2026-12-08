@@ -84,6 +84,7 @@
     defs: new Set(),       // 피해 경감 스킬 (msSkills 설명문)
     wKey: null, mode: 'nc', posture: 'stand', scope: false, variant: 0, dir: 0,
     air: false,            // 공중 격투 제어로 하는 공중 격투인가 (위력 상승)
+    volley: true,          // 동시 사격 묶음 무장 — 묶음 전체로 센다(게임에선 따로 안 나간다). false = 고른 무장만
     shieldOn: false,       // 이 쪽이 실드로 막는가 (맞는 쪽에 걸린다)
     barrierOn: false,      // 이 쪽이 방어 판넬 배리어를 켰는가 (맞는 쪽에 걸린다)
     hp: 100,               // 현재 HP(%) — HP 조건 스킬이 이걸 보고 켜진다. 맞는 쪽은 여기서부터 격파까지 센다
@@ -267,7 +268,7 @@
       const note = noteOf(w), attr = weaponAttr(w), melee = attr === 'melee';
       const two = !melee && isTwoStage(w);
       out.push({
-        key: i + ':' + w.name, w, attr, melee, power, charged, note, two,
+        key: i + ':' + w.name, w, lv: k, attr, melee, power, charged, note, two,
         modes: melee ? [] : [
           { k: 'nc', t: '일반 사격', ok: power > 0, why: '집속 필수 무장 — 일반 사격 위력이 없습니다' },
           { k: 'ch', t: '집속 사격', ok: !two && charged > 0 && charged !== power,
@@ -304,6 +305,10 @@
   /* ---------- ★ 교체 지점 ---------- */
   const HOOK = {
     hitsPerTrigger: (wp, charged) => hitsPerTriggerDefault(wp, charged),
+    /* ★ 동시 사격 묶음 안의 히트 수 · 사거리 — 무장 표 「동시 사격 도합」 과 같은 자(앱 volleyHitsOf).
+       간이판은 **모른다고 답한다** — 그러면 묶음을 세지 않고 예전처럼 고른 무장 하나만 센다. */
+    volleyHits: () => null,
+    weaponRange: () => '',
     defSkills: side => defSkillsDefault(side),
     extraCuts: () => [],
     fixedDamage: () => 0,
@@ -390,6 +395,9 @@
     const r = attackCore(Av, sideAt(B, b0));
     if (!r) return r;
     r.hpA = hpOf(A); r.hpStart = b0;
+    /* 동시 사격 묶음 — 고른 무장 하나의 셈(r.*)은 그대로 두고 묶음 전체를 r.volley 에 따로 싣는다 */
+    const vg = volleyGroupOf(A, r.wp);
+    if (vg) r.volley = volleyOn(A) ? volleyRun(Av, B, b0, vg) : { off: true, group: vg };
     const gated = gatedSkills(B);
     if (b0 >= 100 && !gated.length) return r;          // HP 조건도 없고 만피 — 예전 셈 그대로
     /* 맞는 쪽 HP 를 따라간다 — 구간(켜진 HP 스킬 조합)마다 attackCore 를 한 번만 돌려 둔다 */
@@ -581,6 +589,139 @@
       // 계산식(formulaBox)이 쓰는 중간값 — 같은 셈에서 나온 것
       raw, boosted, atk, tAtt, pr, ccd, kind, armor0: sB[ARMOR[wp.attr]] || 0,
       cutList: allCuts.filter(cutHits), bi, biOn, skillOn };
+  }
+
+  /* ---------- 동시 사격 묶음 (2026-12-08) ----------
+     방아쇠 하나에 함께 나가는 무장(core.linkedFireGroups — 무장 표 「동시 사격 도합」 과 같은 묶음)을 **히트 단위**로 센다.
+     묶음의 탄은 동시든 연속이든 하나하나가 자기 히트다 — 무장마다 attackCore 를 그대로 돌려
+     자기 속성 내성 · 경감 · 상대 내성 감소 · 완충재 무시 · 한 방 크기 경감을 받은 **한 히트 값**을 얻고,
+     그 무장이 묶음 안에서 내는 히트 수(앱 volleyHitsOf)만큼 더한다. 속성마다 실효 HP 가 달라 **HP 로 바꿔** 합친다.
+     위력을 먼저 더해 한 번에 셈하지 않는다(사용자 지시 2026-12-08). */
+  const volleyOn = side => side.volley !== false;
+  /** 고른 무장이 든 묶음 — { lead, members:[weaponsOf 항목], missing:[원문 무장] } · 없으면 null */
+  function volleyGroupOf(side, wp) {
+    if (!wp || wp.melee || !side.ms || !C.linkedFireGroups) return null;
+    const page = WP[pageId(side.ms)];
+    if (!page) return null;
+    const g = C.linkedFireGroups(page.weapons || []).find(x => x.lead === wp.w || x.members.includes(wp.w));
+    if (!g) return null;
+    if (HOOK.volleyHits(g.lead, false, false) == null) return null;   // 앱이 모른다 — 묶음을 세지 않는다
+    const ws = weaponsOf(side);
+    const all = [g.lead, ...g.members];
+    const got = all.map(w => ws.find(x => x.w === w) || null);
+    const members = got.filter(Boolean);
+    if (members.length < 2) return null;
+    return { lead: g.lead, members, missing: all.filter((w, i) => !got[i]) };
+  }
+  /** 한 HP 상태에서의 묶음 셈 — 무장마다 attackCore 한 번씩 */
+  function volleyCore(A, B, grp) {
+    const rows = [];
+    for (const m of grp.members) {
+      // 고른 무장은 고른 사격 방식으로, 나머지는 무장 표와 같이 — 일반 사격이 되면 일반, 집속 필수면 집속
+      const mode = m.key === A.wKey ? A.mode
+        : (m.modes.find(x => x.k === 'nc' && x.ok) || m.modes.find(x => x.ok) || { k: 'nc' }).k;
+      const r = attackCore({ ...A, wKey: m.key, mode }, B);
+      if (!r) continue;
+      const nv = HOOK.volleyHits(m.w, r.charged, r.skillOn);
+      const n = nv > 0 ? nv : r.n;
+      const per = r.hit * n + r.fixed;                 // 이 무장의 실효 HP 자 — 한 히트 × 히트 수 + 고정 피해
+      rows.push({ wp: m, r, n, per, perHp: r.toHp(per), hitHp: r.toHp(r.hit), fixedHp: r.fixed ? r.toHp(r.fixed) : 0,
+        frac: r.eff > 0 ? per / r.eff : 0 });
+    }
+    if (!rows.length) return null;
+    const hp = rows[0].r.hp;
+    const eff0 = rows[0].r.eff;
+    const sameEff = rows.every(x => Math.abs(x.r.eff - eff0) < 0.5);
+    const v = { rows, hp, sameEff, eff: sameEff ? eff0 : null,
+      perHp: rows.reduce((s, x) => s + x.perHp, 0),
+      hitsPerTrig: rows.reduce((s, x) => s + x.n, 0),
+      // 남은 비율 f 에서 한 번 쏠 때 깎는 비율 — 구간 피해 무장은 그 구간 값
+      fracAt: f => rows.reduce((s, x) => s + (x.r.bands && x.r.step.dmgAt
+        ? x.r.step.dmgAt(f * x.r.eff) / x.r.eff : x.frac), 0) };
+
+    /* 경직 — 묶음의 히트가 각자 자기 누적치를 쌓는다. 몇 번 쏘면 경직인지는 히트 순서와 상관없다. */
+    if (rows.every(x => x.r.stg && x.r.stg.threshold != null)) {
+      const thr = rows[0].r.stg.threshold;
+      const S = Math.round(rows.reduce((s, x) => s + (x.r.stg.perHit || 0) * x.n, 0) * 100) / 100;
+      const k = S > 0 ? Math.ceil(thr / S) : null;
+      v.stg = { trig: k, sum: S, threshold: thr,
+        value: k != null ? '묶음 ' + k + '번' : '경직 안 됨',
+        note: '임계 ' + thr + '% ÷ 묶음 한 번 ' + S + '% (' + rows.map(x => wName(x) + ' ' + (x.r.stg.perHit || 0) + '%' + (x.n > 1 ? '×' + x.n : '')).join(' + ') + ')'
+          + (k === 1 ? ' — 첫 묶음 안에서 경직' : '') };
+    }
+
+    /* 실드 — 히트마다 그 무장의 실드 배율로 깎는다. 「실드 무시」 무장은 실드를 지나간다. */
+    const shRow = rows.find(x => x.r.shield);
+    if (shRow) {
+      const sh = shRow.r.shield;
+      const pass = rows.filter(x => x.r.shield && x.r.shield.hits == null && x.r.shield.note === '실드 무시');
+      const bad = rows.filter(x => x.r.shield && x.r.shield.hits == null && x.r.shield.note !== '실드 무시');
+      const per = rows.filter(x => x.r.shield && x.r.shield.hits != null)
+        .reduce((s, x) => s + x.r.shield.per / x.r.n * x.n, 0);
+      v.shield = { name: sh.name, hp: sh.hp, bonus: sh.bonus, per: Math.round(per),
+        hits: bad.length || !(per > 0) ? null : Math.ceil(sh.hp / per),
+        pass: pass.map(wName), bad: bad.map(x => wName(x) + ' ' + x.r.shield.note) };
+    }
+
+    /* 배리어 — 깨질 때까지 몇 번 쏘는지는 순서와 상관없다(HP 형은 히트 피해 합, 문턱형은 문턱을 넘는 히트 수).
+       깨지는 방아쇠에서 남은 히트가 본체로 가는 몫만 탄 순서(원문에 없음)에 달려 — 합계를 범위로 적는다. */
+    const bRow = rows.find(x => x.r.barrier);
+    if (bRow) {
+      const b = bRow.r.barrier;
+      const base = { name: b.name, front: b.front, dur: b.dur, shrink: b.shrink, cut: b.cut, cutFrom: b.cutFrom,
+        kind: b.kind, hp: b.hp, thr: b.thr, ammo: b.ammo, blocks: b.blocks };
+      const blk = rows.filter(x => x.r.barrier && x.r.barrier.blocked);
+      if (!blk.length) v.barrier = { ...base, blocked: false };
+      else if (blk.length < rows.length) v.barrier = { ...base, blocked: true, mixed: true,
+        through: rows.filter(x => !blk.includes(x)).map(wName) };
+      else if (b.hpUnknown) v.barrier = { ...base, blocked: true, hpUnknown: true };
+      else {
+        const hitHp = x => x.r.barrier.bh * (x.r.eff > 0 ? x.r.hp / x.r.eff : 1);   // core.barrierShots 의 bhHp 와 같은 자
+        if (b.kind === 'thr') {
+          const M = blk.reduce((s, x) => s + (Math.round(hitHp(x)) >= b.thr ? x.n : 0), 0);
+          v.barrier = { ...base, blocked: true, inf: !M, triggers: M ? Math.ceil((b.ammo || 1) / M) : null, perTrig: M };
+        } else {
+          const S = blk.reduce((s, x) => s + hitHp(x) * x.n, 0);
+          v.barrier = { ...base, blocked: true, triggers: S > 0 ? Math.ceil(b.hp / S) : null, perTrig: Math.round(S) };
+        }
+      }
+    }
+    return v;
+  }
+  const wName = x => T.weaponName(x.wp.w.name);
+  /** 묶음 전체 — 맞는 쪽 HP 를 따라가며(HP 조건 스킬) 격파까지 센다. attack() 의 한 무장 셈과 같은 길. */
+  function volleyRun(Av, B, b0, grp) {
+    const gated = gatedSkills(B);
+    const keyAt = f => gated.filter(g => C.hpGateOn(g.gate, f * 100)).map(g => g.ko).join(' · ');
+    const cache = new Map();
+    const at = f => {
+      const k = keyAt(f);
+      if (!cache.has(k)) cache.set(k, volleyCore(Av, sideAt(B, f * 100), grp));
+      return cache.get(k);
+    };
+    const v = at(b0 / 100);
+    if (!v) return null;
+    const st = C.hpPhaseSteps({ startFrac: b0 / 100, dmgFracAt: f => { const x = at(f); return x ? x.fracAt(f) : 0; }, keyAt });
+    v.group = grp;
+    v.shots = st.n;
+    v.trail = st.trail;
+    v.gateMarks = [...new Set(gated.map(g => g.gate.pct))].filter(p => p > 0 && p < 100);
+    v.phases = st.segs.map(s => ({ fromPct: Math.round(s.fromFrac * 1000) / 10, n: s.n, on: s.key }));
+    const bar = v.barrier;
+    if (bar && bar.blocked && bar.triggers != null && !bar.inf && !bar.mixed) {
+      bar.body = st.n;
+      bar.total = st.n == null ? null : bar.triggers + st.n;
+      // 깨지는 방아쇠의 남은 히트가 본체로 가면 본체 쪽이 많아야 한 번 준다(남은 몫 < 한 번 쏜 몫)
+      bar.totalLo = bar.total != null && v.hitsPerTrig > 1 ? Math.max(bar.triggers, bar.total - 1) : bar.total;
+    }
+    /* 무장 표와 같은 알림 — 값이 없어 뺀 무장 · 사거리 */
+    v.notes = [];
+    if (grp.missing.length) v.notes.push('값 없는 무장은 합에서 뺐습니다: ' + grp.missing.map(w => T.weaponName(w.name)).join(' · '));
+    const rng = v.rows.map(x => { const s = String(HOOK.weaponRange(x.wp.w, x.wp.lv) || ''); return { x, s, m: Number((s.match(/(\d+)/) || [])[1]) || null }; });
+    const maxR = Math.max(0, ...rng.map(o => o.m || 0));
+    const short = rng.filter(o => o.m && o.m < maxR);
+    if (short.length) v.notes.push('사거리 ' + short.map(o => wName(o.x) + ' ' + o.s).join(' · ') + ' — 그보다 멀면 빠집니다');
+    return v;
   }
   const FOE_ARMOR_RE = /(?:対象|敵機?)の?耐(実弾|ビーム|格闘)補正を?\s*(\d+)\s*[%％]\s*減/;
   const DIR_KO = { 'N格': 'N격', '横格': '횡격', '下格': '하격', '前格': '전격', '後格': '후격', '空中格': '공중격' };
@@ -1147,6 +1288,18 @@
         const sc = btn('d-btn' + (side.scope && x.canScope ? ' on' : ''), side.scope && x.canScope ? '🔭 스코프 켬' : '🔭 스코프', () => { side.scope = !side.scope; changed(side); });
         sc.disabled = !x.canScope; if (!x.canScope) sc.title = '스코프를 쓸 수 없는 무장입니다';
         const scw = el('div'); scw.append(sc); cond.append(scw);
+        /* 동시 사격 묶음 — 게임에선 따로 안 나가므로 기본은 묶음 전체. 「이 무장만」 은 한 무장의 셈(계산식·목표)을 볼 때 */
+        const vg = volleyGroupOf(side, x);
+        if (vg) {
+          cond.append(el('span', 'lb', '동시'));
+          const vs = el('div', 'seg ds-volley');
+          for (const [on, tx] of [[true, '묶음 전체'], [false, '이 무장만']]) {
+            const bb = btn('seg-btn' + (volleyOn(side) === on ? ' on' : ''), tx, () => { side.volley = on; side.step = 1; changed(side); });
+            bb.title = on ? '함께 나가는 무장 ' + vg.members.length + '개를 히트마다 따로 셈해 더합니다' : '고른 무장 하나만 셉니다';
+            vs.append(bb);
+          }
+          cond.append(vs);
+        }
       } else if (x.variants) {
         if (x.variants.length > 1) {
           cond.append(el('span', 'lb', '종류'));
@@ -1200,9 +1353,11 @@
     /* 🌀 배리어를 켠 쪽은 「배리어 + 본체」 합계로 견준다 — 카드 아래 합계와 결론이 갈리지 않게.
        배리어 때문에 셀 수 없으면(문턱 미만 무효 · HP 미상 · HP 구간 무장) 승패를 내지 않고 그렇게 적는다.
        실드는 넘친 피해가 본체로 가는지 원문 근거가 없어 여기에 넣지 않는다(카드에 따로 적는다). */
-    const killOf = r => (r && r.barrier && r.barrier.blocked) ? r.barrier.total : (r ? r.shots : null);
-    const barred = r => !!(r && r.barrier && r.barrier.blocked);
-    if (a && d && a.shots && d.shots) {
+    // 동시 사격 묶음 전체면 카드와 같이 묶음 값으로 견준다
+    const vw = r => (r && r.volley && r.volley.rows) ? r.volley : r;
+    const killOf = r0 => { const r = vw(r0); return (r && r.barrier && r.barrier.blocked) ? (r.barrier.total ?? null) : (r ? r.shots : null); };
+    const barred = r0 => { const r = vw(r0); return !!(r && r.barrier && r.barrier.blocked); };
+    if (a && d && vw(a).shots && vw(d).shots) {
       const v = el('div', 'dc-verdict');
       const ka = killOf(a), kd = killOf(d);
       const lb = (k, r) => k != null ? k + '발' + (barred(r) ? '(배리어 포함)' : '') : '— (배리어)';
@@ -1243,7 +1398,8 @@
       el('b', null, B.who === 'L' ? '나' : '상대'), el('span', 'grow'));
     const r = attack(A, B);
     if (r) {
-      cap.append(el('span', null, T.weaponName(r.wp.w.name)));
+      cap.append(el('span', null, r.volley && r.volley.rows
+        ? '동시 사격 · ' + T.weaponName(r.volley.group.lead.name) : T.weaponName(r.wp.w.name)));
       /* 이 무장이 **무슨 반응**을 일으키는가 — 강경직이면 한 발로 못 움직이게 된다.
          조건부(공중의 적에게만 등)를 그냥 「강경직」으로 적으면 없는 성능을 말하는 셈이다. */
       const rc = HOOK.react(r.wp);
@@ -1261,22 +1417,33 @@
       c.append(gauge(statsOf(B).hp, 0, 0, 0));
       return c;
     }
+    /* 동시 사격 묶음 전체 — 머리 숫자 · 1발 · 게이지 · HP 구간 · 실드 · 배리어 · 경직이 묶음 값이 된다.
+       칩 · 계산식은 고른 무장 하나의 값 그대로(무장마다 식이 달라 하나로 못 적는다) — 그렇다고 밝힌다. */
+    const V = r.volley && !r.volley.off && r.volley.rows ? r.volley : null;
+    const shots = V ? V.shots : r.shots, perHp = V ? V.perHp : r.perHp;
     const main = el('div', 'dc-main');
-    const kill = el('div', 'dc-kill', r.shots != null ? String(r.shots) : '—');
+    const kill = el('div', 'dc-kill', shots != null ? String(shots) : '—');
     kill.append(el('small', null, '발 격파'));
     const sub = el('div', 'dc-sub');
-    const pct = r.hp ? r.perHp / r.hp * 100 : 0;
-    sub.append('1발 ', el('b', null, fmt(r.perHp)), ' HP (', el('b', null, pct.toFixed(1) + '%'), ')');
-    if (r.n > 1) sub.append(el('br'), '= ' + fmt(Math.round(r.perHp / r.n)) + ' × ' + r.n + '히트');
-    sub.append(el('br'), '대상 HP ', el('b', null, fmt(r.hp)), ' · 내' + ATTR_KO[r.wp.attr] + ' ' + Math.round(r.armor) + (r.foeCut ? ' (−' + r.foeCut + '%)' : ''));
+    const pct = r.hp ? perHp / r.hp * 100 : 0;
+    sub.append('1발 ', el('b', null, fmt(perHp)), ' HP (', el('b', null, pct.toFixed(1) + '%'), ')');
+    if (V) {
+      const arm = new Map();
+      for (const x of V.rows) if (!arm.has(x.r.wp.attr)) arm.set(x.r.wp.attr, '내' + ATTR_KO[x.r.wp.attr] + ' ' + Math.round(x.r.armor) + (x.r.foeCut ? ' (−' + x.r.foeCut + '%)' : ''));
+      sub.append(el('br'), '대상 HP ', el('b', null, fmt(r.hp)), ' · ' + [...arm.values()].join(' · '));
+    } else {
+      if (r.n > 1) sub.append(el('br'), '= ' + fmt(Math.round(r.perHp / r.n)) + ' × ' + r.n + '히트');
+      sub.append(el('br'), '대상 HP ', el('b', null, fmt(r.hp)), ' · 내' + ATTR_KO[r.wp.attr] + ' ' + Math.round(r.armor) + (r.foeCut ? ' (−' + r.foeCut + '%)' : ''));
+    }
     /* 내구 지표(실효 HP)는 **글로 적지 않는다.** 자동 구성이 쓰는 눈금이라 어딘가에는
        있어야 하지만, 글로 적으면 HP 와 숫자가 둘이 되어 사용자가 제 HP 와 견주다
        헷갈린다 — 「1발 20,134 인데 내 HP 는 24,000?」. 앱이 그래서 툴팁으로 옮겼고,
        옮겨 오면서 내가 그 결정을 되돌렸다(hpcond_check 가 잡았다). 속성별 값은
        쪽 패널의 내구 칸에 그대로 있다. */
-    kill.title = '실효 HP ' + fmt(r.eff)
-      + ' — HP ÷ (1 − 내성) ÷ 피해경감. 자동 구성의 「실효 HP」 목표가 쓰는 눈금입니다.';
-    if (r.bands) {
+    kill.title = V ? '동시 사격 묶음 — 무장마다 한 히트를 자기 속성 내성·경감으로 따로 셈해 HP 로 더했습니다'
+      : '실효 HP ' + fmt(r.eff) + ' — HP ÷ (1 − 내성) ÷ 피해경감. 자동 구성의 「실효 HP」 목표가 쓰는 눈금입니다.';
+    if (V) { /* 구간 무장 내역은 한 무장 셈의 것 — 묶음에선 적지 않는다 */ }
+    else if (r.bands) {
       /* 구간 무장은 「÷ 1발」이 거짓말이 된다 — 발마다 값이 다르다. 그래서 **발마다 적는다**.
          이 줄이 없으면 발수의 근거가 화면에 없다(문구는 앱의 hpBandWhy 한 곳에서 만든다). */
       const why = HOOK.bandWhy({ eff: r.eff, bands: r.bands, dmgAt: r.step.dmgAt,
@@ -1295,12 +1462,19 @@
     }
     main.append(kill, sub);
     c.append(main);
+    if (V) {
+      // 내역은 머리 숫자 옆이 아니라 아래 줄에 — 길어서 옆에 두면 「발 격파」 가 눌린다
+      c.append(el('div', 'dc-phase-a dc-vnote', '1발 = ' + V.rows.map(x => wName(x) + ' ' + fmt(x.hitHp) + (x.n > 1 ? '×' + x.n : '')
+        + (x.fixedHp ? ' + 고정 ' + fmt(x.fixedHp) : '')).join(' + ')));
+      for (const t of V.notes) c.append(el('div', 'dc-phase-a dc-vnote', t));
+    }
 
     /* HP 조건 — 시작 HP 와 구간. 「격파까지 N발 = 50%까지 a발 + 그 뒤 b발(폭주)」 처럼 셈을 그대로 보인다. */
-    if (r.hpStart != null && (r.hpStart < 100 || (r.phases && r.phases.some(p => p.on)))) {
+    const phases = V ? V.phases : r.phases;
+    if (r.hpStart != null && (r.hpStart < 100 || (phases && phases.some(p => p.on)))) {
       const ph = el('div', 'dc-phase');
       ph.append(el('span', 'lb', '상대 HP ' + r.hpStart + '% 부터'));
-      const segs = (r.phases || []).map((p, i, a) => {
+      const segs = (phases || []).map((p, i, a) => {
         const to = i + 1 < a.length ? a[i + 1].fromPct : 0;
         return Math.round(p.fromPct) + '→' + Math.round(to) + '% ' + p.n + '발' + (p.on ? ' (' + p.on + ')' : '');
       });
@@ -1317,7 +1491,20 @@
     }
 
     /* 🛡 실드로 막으면 — 실드부터 깨야 하는 경우. 「실드 무시」 무장은 그렇게 적는다. */
-    if (r.shield) {
+    if (V && V.shield) {
+      const s = V.shield;
+      const sr = el('div', 'dc-shield');
+      sr.append(el('span', 'lb', '🛡 ' + s.name));
+      sr.append(el('b', null, s.hits != null ? s.hits + '발' : '—'));
+      const ln = [];
+      if (s.hits != null) ln.push('실드 HP ' + fmt(s.hp) + (s.bonus ? ' (+' + fmt(s.bonus) + ')' : '') + ' ÷ 묶음 한 번 ' + fmt(s.per));
+      if (s.bad.length) ln.push('실드 배율을 모르는 무장: ' + s.bad.join(' · '));
+      if (s.pass.length) ln.push('실드 무시: ' + s.pass.join(' · ') + ' — 실드를 지나 본체로(이 칸 셈 밖)');
+      sr.append(el('small', null, ln.join(' · ')));
+      c.append(sr);
+    }
+    else if (V) { /* 실드를 안 켰다 */ }
+    else if (r.shield) {
       const sr = el('div', 'dc-shield');
       sr.append(el('span', 'lb', '🛡 ' + r.shield.name));
       if (r.shield.hits != null) {
@@ -1334,7 +1521,34 @@
 
     /* 🌀 배리어로 막으면 — 「배리어 N발 → 합계 M발」. 막지 못하는 공격·문턱 미만은 그렇게 적는다.
        셈 밖(지속 시간과 그 단축 · 맞는 쪽 경감 스킬)은 숫자를 지어내지 않고 글로 밝힌다. */
-    if (r.barrier) {
+    if (V && V.barrier) {
+      const x = V.barrier;
+      const br = el('div', 'dc-shield dc-barrier');
+      br.append(el('span', 'lb', '🌀 ' + x.name));
+      const lines = [];
+      if (!x.blocked) { br.append(el('b', null, '0발')); lines.push('이 묶음은 배리어가 막지 못합니다'); }
+      else if (x.mixed) { br.append(el('b', null, '—')); lines.push('일부 무장(' + x.through.join(' · ') + ')만 배리어를 지나갑니다 — 묶음 전체로는 셀 수 없습니다(「이 무장만」 으로 보세요)'); }
+      else if (x.hpUnknown) { br.append(el('b', null, '—')); lines.push('배리어 HP 가 원문에 「?000」 — 몇 발에 깨지는지 셀 수 없습니다'); }
+      else if (x.inf) { br.append(el('b', null, '무효')); lines.push('묶음의 어느 히트도 문턱 ' + fmt(x.thr) + ' 에 못 미칩니다 — 탄이 안 줄어 지속 시간 동안 몇 번이고 막습니다'); }
+      else if (x.triggers == null) { br.append(el('b', null, '—')); lines.push('한 히트 피해가 0 이라 셀 수 없습니다'); }
+      else {
+        const tot = x.total == null ? '' : ' → 합계 ' + (x.totalLo != null && x.totalLo !== x.total ? x.totalLo + '~' : '') + x.total + '발';
+        br.append(el('b', null, x.triggers + '발' + tot));
+        lines.push(x.kind === 'hp' ? '배리어 HP ' + fmt(x.hp) + ' ÷ 묶음 한 번 ' + fmt(x.perTrig) + ' HP'
+          : '문턱 ' + fmt(x.thr) + ' 이상인 히트 ' + x.perTrig + '개가 탄을 1발씩 — 탄 ' + x.ammo + '발');
+        if (x.cut) lines.push('배리어 피해 −' + x.cut + '%' + (x.cutFrom === 'wiki' ? ' (공식 「방어 보정 상승」, 수치는 위키)' : ''));
+        if (x.totalLo != null && x.totalLo !== x.total) lines.push('깨지는 묶음에서 남은 히트가 본체로 가면 한 발 줄어듭니다 — 묶음 안 탄 순서는 원문에 없습니다');
+      }
+      const foot = ['넘친 피해는 본체로 가지 않습니다', '막는 동안 피격 반응 없음'];
+      if (x.front) foot.unshift('정면에서 맞을 때만 막습니다');
+      if (x.dur) foot.push('최대 ' + x.dur + '초' + (x.shrink ? ' · 맞으면 줄어듦(얼마나인지 원문에 없어 셈 밖)' : ''));
+      foot.push('맞는 쪽 경감 스킬·파츠는 배리어에 안 겁니다(원문에 없음)');
+      br.append(el('small', null, lines.join(' · ')));
+      br.append(el('small', 'dc-barrier-foot', foot.join(' · ')));
+      c.append(br);
+    }
+    else if (V) { /* 배리어를 안 켰다 */ }
+    else if (r.barrier) {
       const x = r.barrier;
       const br = el('div', 'dc-shield dc-barrier');
       br.append(el('span', 'lb', '🌀 ' + x.name));
@@ -1379,35 +1593,38 @@
     }
 
     /* 경직까지 몇 발 — 누적치 임계 ÷ 히트당 누적치. */
-    if (r.stg) {
+    // 묶음은 「묶음 N번」 — 묶음의 히트가 각자 누적치를 쌓는다(경직 수는 히트 순서와 상관없다)
+    const stg = V ? V.stg : r.stg;
+    if (stg) {
       const st = el('div', 'dc-stag');
       st.append(el('span', 'lb', '경직까지'));
       // **히트 수**다 — 「발」로 적으면 위 격파 발수와 뜻이 섞인다(앱의 staggerBox 가 문구를 정한다)
-      st.append(el('b', null, r.stg.value));
-      st.append(el('small', null, r.stg.note));
+      st.append(el('b', null, stg.value));
+      st.append(el('small', null, stg.note));
       c.append(st);
     }
 
-    const k = Math.max(0, Math.min(A.step, r.shots || 0));
-    const tr = r.trail ? { start: (r.hpStart || 100) / 100, trail: r.trail, marks: r.gateMarks } : null;
-    c.append(gauge(r.hp, r.perHp, k, r.shots || 0, tr));
+    const k = Math.max(0, Math.min(A.step, shots || 0));
+    const trSrc = V || r;
+    const tr = trSrc.trail ? { start: (r.hpStart || 100) / 100, trail: trSrc.trail, marks: trSrc.gateMarks } : null;
+    c.append(gauge(r.hp, perHp, k, shots || 0, tr));
     const lg = el('div', 'dc-legend');
     lg.append(el('i', 'sw fill'), '남은 HP', el('i', 'sw next'), '다음 한 발', el('i', 'sw tk'), '발마다 눈금');
     c.append(lg);
-    if (r.shots) {
+    if (shots) {
       const st = el('div', 'dc-step');
-      const rg = el('input'); rg.type = 'range'; rg.min = '0'; rg.max = String(r.shots); rg.value = String(k);
+      const rg = el('input'); rg.type = 'range'; rg.min = '0'; rg.max = String(shots); rg.value = String(k);
       rg.setAttribute('aria-label', '맞힌 발수');
       const out = el('output');
       const left = () => {
         const i = Number(rg.value);
         if (tr) return Math.max(0, Math.round((i === 0 ? tr.start : tr.trail[Math.min(i, tr.trail.length) - 1]) * r.hp));
-        return Math.max(0, r.hp - r.perHp * i);
+        return Math.max(0, r.hp - perHp * i);
       };
       out.textContent = rg.value + '발 → ' + fmt(left());
       rg.oninput = () => {
         A.step = Number(rg.value);
-        const g = c.querySelector('.dc-hp'); g.replaceWith(gauge(r.hp, r.perHp, A.step, r.shots, tr));
+        const g = c.querySelector('.dc-hp'); g.replaceWith(gauge(r.hp, perHp, A.step, shots, tr));
         out.textContent = rg.value + '발 → ' + fmt(left());
       };
       st.append(el('span', null, '맞힌 발수'), rg, out);
@@ -1439,13 +1656,16 @@
     if (r.factor < 1) chip('상대 경감 ×' + (+r.factor.toFixed(3)), 'down');
     else if (r.factor > 1) chip('상대 받는 피해 ×' + (+r.factor.toFixed(3)), 'up');   // 자기 불이익 스킬(사이코뮤 시스템 폭주 등)
     if (r.hc && r.hc.used.length) chip('충격 분산 −' + r.hc.used.map(u => u.pct).join('·') + '%', 'down');
+    if (V) c.append(el('div', 'dc-phase-a dc-vnote', '아래 칩·계산식은 고른 무장 「' + T.weaponName(r.wp.w.name) + '」 하나의 값입니다'));
     c.append(chips);
     c.append(formulaBox(r, dir));
 
     /* 「이 무장 N발 버티기 → 자동 구성 목표로」.
        맞는 쪽이 **내 구성(왼쪽)** 일 때만 뜻이 있다 — 목표는 내 파츠를 고르는 자다.
-       줄 자체는 앱이 만든다(목표 칸·자동 구성·토스트가 전부 앱 안쪽이다). */
-    if (B.who === 'L' && r.shots != null) {
+       줄 자체는 앱이 만든다(목표 칸·자동 구성·토스트가 전부 앱 안쪽이다).
+       묶음 전체는 무장마다 조건부 파츠 경감(관통·폭풍)이 달라 목표 하나로 못 넘긴다 — 「이 무장만」 에서 만든다. */
+    if (V && B.who === 'L') c.append(el('div', 'dc-phase-a dc-vnote', '묶음 전체로는 「N발 버티기」 목표를 만들지 않습니다 — 「이 무장만」 에서 만드세요'));
+    else if (B.who === 'L' && r.shots != null) {
       /* N 발 버티는 데 드는 실효 HP. 구간 무장은 **쌓아서** 센다 —
          dmg × N 으로 어림하면 레일건 같은 무장에서 목표가 작게 잡힌다. */
       const needOf = n => r.bands

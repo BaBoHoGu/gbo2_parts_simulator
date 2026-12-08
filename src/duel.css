@@ -189,7 +189,7 @@
 .dc-card[data-dir="LR"] { --atk-c: var(--d-me); --tgt-c: var(--d-foe); }
 .dc-card[data-dir="RL"] { --atk-c: var(--d-foe); --tgt-c: var(--d-me); }
 .dc-cap { display: flex; align-items: baseline; gap: 6px; font-size: var(--fs-sm); color: var(--muted); }
-.dc-cap b { color: var(--text); font-size: var(--fs-md); }
+.dc-cap b { color: var(--text); font-size: var(--fs-md); white-space: nowrap; }   /* 긴 무장 이름에 「상대」 가 두 줄로 눌리지 않게 */
 .dc-cap .arrow { color: var(--atk-c); font-weight: 800; }
 .dc-cap .grow { flex: 1; }
 
