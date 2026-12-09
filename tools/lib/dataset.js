@@ -244,7 +244,7 @@ function applyHistoryReflect(root, data) {
      오판(유니콘 빔 매그넘 5→6 같은)이 알림 없이 나간다(2026-10-28 점검). 확인 전 칸은 history_reflect_check 가 알린다. */
   if (!h.enabled) return { applied: 0, caught: 0, moved: [], missing: [], off: true, pending: 0 };
   const r = applyPins(h.pins.filter(p => p.approved === true), data);
-  r.pending = h.pins.filter(p => p.approved !== true).length;
+  r.pending = h.pins.filter(p => p.approved !== true && !p.rejected).length;   // 제외(rejected)는 확인 끝난 것
   return r;
 }
 /**

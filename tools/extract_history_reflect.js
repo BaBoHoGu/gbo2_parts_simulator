@@ -211,9 +211,24 @@ if (!PRINT) {
      approved 가 없던 옛 파일은 켜져 있었으면(enabled) 그 칸들을 확인한 것으로 본다(2026-10-27 사람이 목록을 보고 켰다). */
   const keyOf = p => JSON.stringify([p.kind, p.ms, p.page, p.weapon, p.path, p.field, p.date]);
   const okPrev = new Set((prev.pins || []).filter(p => p.approved === true || (p.approved == null && prev.enabled)).map(keyOf));
+  /* 제외한 칸(rejected)도 이어받는다 — 공식과 다른 이력(오기 · 공식에 없는 조정)은 다시 묻지 않는다(2026-12-09 사용자 결정:
+     공식에 없으면 틀린 것으로 본다). 열쇠는 approved 와 같다. */
+  const noPrev = new Map((prev.pins || []).filter(p => p.rejected).map(p => [keyOf(p), p.rejected]));
   const APPROVE = process.argv.includes('--approve');
-  for (const p of uniq) p.approved = APPROVE || okPrev.has(keyOf(p));
-  const pending = uniq.filter(p => !p.approved);
+  /* 골라서 승인 · 제외 — `--approve=<기체|무장 이름 조각>[:<칸 조각>]` · `--reject=…:<까닭>`. 여러 번 줄 수 있다.
+     예: --approve=ティターニア  --reject=G・ドアーズ_LV1:スラスター:공식 공지에 없음 */
+  const pick = flag => process.argv.filter(a => a.startsWith(flag + '=')).map(a => a.slice(flag.length + 1).split(':'));
+  const hits = (p, [who, what]) => [p.ms, p.weapon].some(x => x && String(x).includes(who))
+    && (!what || [p.field, p.path, p.weapon].some(x => x && String(x).includes(what)));
+  const approveSel = pick('--approve'), rejectSel = pick('--reject');
+  for (const p of uniq) {
+    const rj = rejectSel.find(s => hits(p, s));
+    if (rj) { p.approved = false; p.rejected = rj[2] || '사람이 제외'; continue; }
+    if (noPrev.has(keyOf(p)) && !approveSel.some(s => hits(p, s))) { p.approved = false; p.rejected = noPrev.get(keyOf(p)); continue; }
+    p.approved = APPROVE || okPrev.has(keyOf(p)) || approveSel.some(s => hits(p, s));
+  }
+  for (const s of [...approveSel, ...rejectSel]) if (!uniq.some(p => hits(p, s))) console.log('  ⚠ 맞는 칸이 없음: ' + s.join(':'));
+  const pending = uniq.filter(p => !p.approved && !p.rejected);
   fs.writeFileSync(DEST, JSON.stringify({
     _주석: [
       '위키 하단 이력에만 적고 표는 안 고친 칸 — tools/extract_history_reflect.js 가 만든다(손으로 고치지 말 것).',
@@ -221,6 +236,7 @@ if (!PRINT) {
       'enabled 를 true 로 해야 빌드가 얹는다 — 목록을 사람이 확인한 뒤 켠다(2026-10-27).',
       '빌드는 approved 인 칸만 얹는다. 새로 찾은 칸은 false — history_reflect_check 가 배포 요약에 알리고,',
       '사람이 목록(--list)을 보고 node tools/extract_history_reflect.js --approve 로 승인한다(2026-10-28).',
+      '골라서: --approve=<이름 조각>[:<칸 조각>] · --reject=<이름 조각>:<칸 조각>:<까닭>. rejected 는 다시 묻지 않는다(공식에 없는 이력, 2026-12-09).',
     ],
     enabled: !!prev.enabled,
     pins: uniq,

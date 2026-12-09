@@ -139,7 +139,7 @@
         // 「機体HPが N%以下」 로 발동 — 추출기가 문턱을 hp 로 싣는다(以下 꼴만). 직접 발동(タッチパッド)이면 manual
         // 「HP 50%以下でカウンターが成立した場合」 처럼 HP 말고 다른 동작이 같이 필요하면(hpAnd) HP 로 켜지 않고 손으로 켠다
         hpGate: (sk.hp || e.hp) && !sk.hpAnd ? (srcHpGate(side, sk.name) || { op: 'le', pct: e.hp || sk.hp }) : null,
-        manual: !!sk.manual });
+        manual: !!sk.manual, notPsy: !!sk.notPsy });
     }
     /* 상대 내성만 깎는 스킬(명경지수 · TYPE C.A-Ⅲ · 롱 레인지 어댑터) — 스탯 축이 없어 위에서 빠진다.
        빠지면 켤 단추가 없어 셈이 준비돼 있어도 **영영 안 걸렸다**(사용자 지적 2026-10-16 갓 건담).
@@ -158,10 +158,11 @@
     return C.skillStatBonusOf(buffSkills(side).filter(s => side.buffs.has(s.name)).map(s => s.e), bare);
   }
   /** att 는 상성('advantage' 등) — 「有利カテゴリー…与ダメージ」 몫은 유리할 때만 더한다. */
-  function skillDmgPcts(side, kind, att) {
+  function skillDmgPcts(side, kind, att, w) {
     const out = [];
     for (const s of buffSkills(side)) {
       if (!side.buffs.has(s.name)) continue;
+      if (s.notPsy && w && w.psycommu) continue;   // 「サイコミュ兵装以外」 (フルアタック) — 사이코뮤 무장에는 안 붙는다
       let p = (s.e.dmgAny || 0) + (kind === 'melee' ? (s.e.dmgMelee || 0) : (s.e.dmgShoot || 0));
       if (att === 'advantage') p += (s.e.dmgAdvAny || 0) + (kind === 'melee' ? (s.e.dmgAdvMelee || 0) : (s.e.dmgAdvShoot || 0));
       if (p) out.push(p);
@@ -481,7 +482,7 @@
     const late = lateOn();
     const wm = D.weaponModsOf(C.partsAt(A.parts, late), msLv(A.ms), A.ms.属性);
     const partPct = D.damagePctFor(wm, wp.w, kind) || 0;
-    const skPcts = skillDmgPcts(A, kind, att);
+    const skPcts = skillDmgPcts(A, kind, att, wp.w);
     const boosted = D.applyDamagePct(raw, [partPct, ...skPcts]);
     /* 「攻撃対象の(特殊)緩衝材系スキル無視」 — 맞는 쪽의 완충재 스킬 경감을 **안 받는다**.
        예전엔 이 줄이 없어 무장 34종에서 피해를 작게(발수를 많게) 셌다. 조건은 원문 그대로:

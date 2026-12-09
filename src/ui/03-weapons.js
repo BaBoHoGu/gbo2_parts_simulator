@@ -896,7 +896,7 @@
       if (base == null) return 0;
       if (!ctx) return base;
       const kind = (w.attr === 'melee' || w.type === 'melee') ? 'melee' : 'shoot';
-      return weaponHitDamage(w, base, ctx.corr[kind], ctx.wm, ctx.skPcts(kind), ctx.etc(w)) || 0;
+      return weaponHitDamage(w, base, ctx.corr[kind], ctx.wm, ctx.skPcts(kind, w), ctx.etc(w)) || 0;
     };
     const power = Math.max(hit(d.power), hit(d.powerCharged)) * pellets + (fxSort ? fxSort.total : 0);
     if (metric === 'power') return power;
@@ -1083,7 +1083,7 @@
     const sortCtx = {
       corr: { shoot: corr.shooting, melee: corr.melee },
       wm,
-      skPcts: kind => skillDmgPctList(kind),
+      skPcts: (kind, w) => skillDmgPctList(kind, w),
       etc: w => postureEtcA(w) + skEtcOf(w)
     };
     const list = (state.weaponSort && state.weaponSort !== 'default')
@@ -1206,7 +1206,7 @@
         const skEtc = skEtcOf(w);               // 고정밀 포격 (스킬 몫)
         // 파츠 %는 weaponHitDamage 안에서, 스킬 %는 곱연산으로 따로 얹는다
         const withoutSkill = weaponHitDamage(w, base, aBare, wm, [], baseEtc);
-        const withSkill = weaponHitDamage(w, base, a, wm, skillDmgPctList(kind), baseEtc + skEtc);
+        const withSkill = weaponHitDamage(w, base, a, wm, skillDmgPctList(kind, w), baseEtc + skEtc);
         const gain = withoutSkill - base;
         const skillGain = withSkill - withoutSkill;
 
@@ -1331,7 +1331,7 @@
       const kind = dmgKey(w) === 'melee' ? 'melee' : 'shoot';
       return {
         noSk: weaponHitDamage(w, base, corrBare[dmgKey(w)] || 0, wm, [], postureEtcA(w)),
-        withSk: weaponHitDamage(w, base, corr[dmgKey(w)] || 0, wm, skillDmgPctList(kind), postureEtcA(w) + skEtcOf(w))
+        withSk: weaponHitDamage(w, base, corr[dmgKey(w)] || 0, wm, skillDmgPctList(kind, w), postureEtcA(w) + skEtcOf(w))
       };
     });
     for (const g of volleys) {
@@ -1745,7 +1745,7 @@
     const sk = skillEffect();
     const corrBare = sk ? stats(null).total.meleeCorrection : corr;
     const pct = D.damagePctFor(wm0(), w, 'melee');   // 파츠 피해 % (특화 프로그램 등, 한 배율)
-    const skPcts = skillDmgPctList('melee');         // 스킬 피해 % — 스킬별 별도 곱연산
+    const skPcts = skillDmgPctList('melee', w);         // 스킬 피해 % — 스킬별 별도 곱연산
 
     const sec = el('div', 'wd-sec');
     sec.append(el('div', 'wd-sec-lb', '격투 방향별 피해'));

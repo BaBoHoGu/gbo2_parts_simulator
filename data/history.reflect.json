@@ -4,7 +4,8 @@
   "표 값이 이력의 「바뀌기 전」 값일 때만 「바뀐 뒤」 값으로(was · 備考 는 조각 sub). 빌드는 공식값 고정 뒤에 얹는다.",
   "enabled 를 true 로 해야 빌드가 얹는다 — 목록을 사람이 확인한 뒤 켠다(2026-10-27).",
   "빌드는 approved 인 칸만 얹는다. 새로 찾은 칸은 false — history_reflect_check 가 배포 요약에 알리고,",
-  "사람이 목록(--list)을 보고 node tools/extract_history_reflect.js --approve 로 승인한다(2026-10-28)."
+  "사람이 목록(--list)을 보고 node tools/extract_history_reflect.js --approve 로 승인한다(2026-10-28).",
+  "골라서: --approve=<이름 조각>[:<칸 조각>] · --reject=<이름 조각>:<칸 조각>:<까닭>. rejected 는 다시 묻지 않는다(공식에 없는 이력, 2026-12-09)."
  ],
  "enabled": true,
  "pins": [
@@ -304,7 +305,7 @@
    "date": "2026-11-26",
    "ms": "ティターニア",
    "src": "위키 3692 이력 2026-11-26 「腕部ガトリング砲 › リロード時間短縮 › 11秒 → 10秒」",
-   "approved": false
+   "approved": true
   },
   {
    "kind": "weapon",
@@ -328,7 +329,8 @@
    "date": "2026-11-26",
    "ms": "シルヴァ・バレト［F試験型］",
    "src": "위키 6292 이력 2026-11-26 「有線式大型ファンネル[速射] › オーバーヒート復帰時間短縮 › 13秒 → 10秒」",
-   "approved": false
+   "approved": false,
+   "rejected": "공식 11-26 은 OH 16→13(데이터 13 이 공식값), 위키 이력 13→10 은 공식과 다름(사용자 결정 2026-12-09)"
   },
   {
    "kind": "weapon",
@@ -446,7 +448,8 @@
    "was": 70,
    "date": "2026-11-26",
    "src": "위키 6427 이력 2026-11-26 「スラスター上昇 70 → 75」",
-   "approved": false
+   "approved": false,
+   "rejected": "공식 11-26 공지에 슬러스터 조정 없음(사용자 결정 2026-12-09)"
   },
   {
    "kind": "weapon",
@@ -458,7 +461,7 @@
    "date": "2026-11-26",
    "ms": "G・ドアーズ",
    "src": "위키 6427 이력 2026-11-26 「サイコプレート[射出] › 威力上昇 › Lv1:300 → 330」",
-   "approved": false
+   "approved": true
   },
   {
    "kind": "weapon",
@@ -480,7 +483,7 @@
    "was": 70,
    "date": "2026-11-26",
    "src": "위키 5228 이력 2026-11-26 「スラスター上昇 70 → 75」",
-   "approved": false
+   "approved": true
   },
   {
    "kind": "weapon",

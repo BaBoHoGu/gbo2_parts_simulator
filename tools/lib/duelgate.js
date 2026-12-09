@@ -31,6 +31,7 @@
  * @param o.barrier     맞는 쪽 「🌀 배리어로 막음」 켜기
  * @param o.volley      false 면 동시 사격 묶음을 「이 무장만」 으로(기본은 묶음 전체)
  * @param o.hp          맞는 쪽 시작 HP(%)
+ * @param o.meHp        공격 쪽 HP(%) — HP 조건 버프가 그 HP 로 켜진다
  * @param o.defs        맞는 쪽이 켤 방어 스킬 이름 배열
  * @param o.buffs       공격 측이 켤 버프 스킬 이름 배열
  * @param o.exp         확장 스킬 (양쪽 모두)
@@ -98,6 +99,7 @@ async function measure(pg, o) {
        Set 에 이름만 넣으면 HP 100% 에서 안 켜졌다(catcut · skilladv 가 그렇게 깨졌다). HP 는 매번 100 에서 시작한다. */
     S.L.hp = 100; S.R.hp = 100;
     if (q.hp != null) B.hp = q.hp;
+    if (q.meHp != null) A.hp = q.meHp;
     const on = (side, n, set) => (Duel.skillOn ? Duel.skillOn(side, n) : set.add(n));
     for (const n of (q.defs || [])) on(B, n, B.defs);
     for (const n of (q.buffs || [])) on(A, n, A.buffs);

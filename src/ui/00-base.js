@@ -244,9 +244,29 @@
        **때린 쪽 병과**에 따라 갈리는 경감이다. 아래 정규식은 병과를 몰라 앞의 것을 상대 가리지 않고 걸고,
        뒤의 것은 「이미 하나 읽었다」 며 버렸다(사용자 지적 2026-11-11). 그 조각은 여기서 먼저 떼어
        foeCat 을 붙여 두고, 나머지 글(cblob)만 아래 규칙에 넘긴다. 합칠 때는 staggerDmgFactor 가 병과를 본다. */
-    const CAT_CUT = /((?:汎用|強襲|支援)(?:・(?:汎用|強襲|支援))*)カテゴリー?からの(実弾|ビーム|格闘|射撃)?(?:属性)?(?:攻撃)?(?:による)?被ダメージ\s*[－-]\s*(\d+)\s*[%％]/;
+    /* 「被ダメージは －20%を追加計算」(풀 아머 ZZ 바이오센서 J) — 「は」 가 끼어도 받는다. 없으면 이 조각을 통째로 버렸다(2026-12-09). */
+    const CAT_CUT = /((?:汎用|強襲|支援)(?:・(?:汎用|強襲|支援))*)カテゴリー?からの(実弾|ビーム|格闘|射撃)?(?:属性)?(?:攻撃)?(?:による)?被ダメージ(?:は)?\s*[－-]\s*(\d+)\s*[%％]/;
+    /* 「有利カテゴリの敵機から受けるダメージが 30% 軽減」(G 도어즈 공진 eff) — 같은 경감을 desc 가 「汎用カテゴリからの被ダメージ －30%」 로
+       병과를 박아 다시 적는다. eff 문장은 병과 없이 읽혀 **아무에게나 −30%** 가 한 번 더 걸렸다(강습에게도 −30%, 범용에게는 −51%).
+       유리 카테고리는 이 기체 병과에 달려 여기서는 모른다 — 병과가 박힌 desc 줄만 쓰고 eff 문장은 뺀다(2026-12-09 업데이트 점검). */
+    const ADV_CAT_CUT = /有利カテゴリー?の敵機から受けるダメージ/;
     const catCuts = [];
-    const cblob = blob.split(' / ').filter(seg => {
+    /* HP 문턱으로 발동하는 스킬 안의 「格闘攻撃中は被ダメージ －50%を追加計算」 · 「格闘攻撃中、射撃属性被ダメージ －80%」 —
+       격투 공격 중에만 걸리는 몫이다. 이 낱말 때문에 스킬 전체가 「격투중」 으로 읽혀 HP 로 켜지지 않았다
+       (바이오센서 J · 바이오센서 · 공진(E) · 바이오센서 P — 8기, 2026-12-09). 그 조각만 떼어 「(추가)」 항목(격투중)으로 보낸다. */
+    const HP_ACT = /機体HP(?:が)?\s*\d+\s*[%％]\s*以下\s*(?:に?なった際|で発動)/;
+    const hpAct = HP_ACT.test(blob);
+    const meleeOnlyCuts = [];
+    let cblob = blob.split(' / ').filter(seg => {
+      if (ADV_CAT_CUT.test(seg)) return false;
+      if (hpAct && /格闘(?:攻撃|連撃)中/.test(seg)) {
+        const mm = seg.match(/被ダメージ(?:は)?\s*[－-]\s*(\d+)\s*[%％]/);
+        if (mm) {
+          const scope = /射撃/.test(seg) ? 'shoot' : /格闘属性/.test(seg) ? 'melee' : /ビーム/.test(seg) ? 'beam' : /実弾/.test(seg) ? 'solid' : 'all';
+          meleeOnlyCuts.push({ scope, pct: Number(mm[1]) });
+          return false;
+        }
+      }
       const m = seg.match(CAT_CUT);
       if (!m) return true;
       catCuts.push({ scope: { 実弾: 'solid', ビーム: 'beam', 格闘: 'melee', 射撃: 'shoot' }[m[2]] || 'all', pct: Number(m[3]), foeCat: m[1].split('・') });
@@ -305,11 +325,22 @@
       if (gm) cuts.push({ scope: scopeOf(cblob), pct: Number(gm[1]) });
     }
     cuts.push(...catCuts);
+    /* 격투 중 몫(위에서 뗀 것) — 기본 몫(HP 로 발동)이 남아 있으면 「(추가)」 항목(격투중)으로 따로 둔다.
+       기본 몫이 없으면(유니콘［HML］ NT-D(B): 경감이 「格闘攻撃中の被ダメージ －30%」 뿐) 예전처럼 스킬째 격투중이다.
+       이미 다른 추가 몫(追加で)이 있으면 섞지 않고 예전처럼 둔다. */
+    let meleeSplit = false;
+    if (meleeOnlyCuts.length) {
+      if ((mults.length || tm || cuts.length) && !extra) { meleeSplit = true; extra = { cuts: meleeOnlyCuts, cond: '격투중' }; }
+      else cuts.push(...meleeOnlyCuts);
+    }
     // 누적치 감소·임계 또는 피해 경감 중 하나라도 있으면 방어 스킬로 본다.
     // (「リアクションを軽減」만 있는 기본 마뉴버아머처럼 수치 없는 것은 제외.)
     if (!mults.length && !tm && !cuts.length) return null;
     const mult = mults.length ? Math.max(...mults) / 100 : 1;
-    const cond = staggerCond(blob);
+    let cond = staggerCond(blob);
+    /* 「機体HPが 50%以下 になった際に発動」 인데 본문의 「格闘攻撃中」(리액션 경감 문구 · 위에서 뗀 추가 몫) 때문에 격투중으로 읽힌 것 —
+       발동은 HP 다. 격투 중 몫이 기본 몫에 섞여 남은 경우(meleeOnlyCuts 를 되돌린 경우)는 예전처럼 격투중으로 둔다. */
+    if (hpAct && cond === '격투중' && (meleeSplit || !meleeOnlyCuts.length)) cond = 'HP조건';
     /* HP 조건 스킬은 문턱까지 들고 간다 — 대결이 맞는 쪽 HP 를 따라가며 저절로 켜고 끈다(2026-11-18).
        절대값(보조 동력 「HP 1000 以上」)·못 읽은 것은 gate 가 없거나 abs 라 예전처럼 손으로 켠다. */
     let hpGate = cond === 'HP조건' ? C.hpGateOf(blob) : null;
@@ -1343,8 +1374,9 @@
    * 발동한 스킬들의 피해 % 를 "스킬별로" 돌려준다 (곱연산용).
    * 최대출력·레이즈 카운터 등 여러 스킬의 피해 증가는 서로 합산이 아니라 각각 곱해진다.
    */
-  function skillDmgPctList(kind) {
-    return activeSkills().map(sk => {
+  function skillDmgPctList(kind, w) {
+    /* w(무장)를 주면 「サイコミュ兵装以外」 스킬(フルアタック)을 사이코뮤 무장에서 뺀다. 공격 지표처럼 무장이 없는 셈은 그대로 */
+    return activeSkills().filter(sk => !(sk.notPsy && w && w.psycommu)).map(sk => {
       const e = skillLevel(sk) || {};
       return (e.dmgAny || 0) + (kind === 'melee' ? (e.dmgMelee || 0) : (e.dmgShoot || 0));
     }).filter(p => p);

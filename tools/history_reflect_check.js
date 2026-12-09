@@ -19,7 +19,7 @@ const ok = (label, cond, extra) => {
 };
 const h = D.historyReflectOf(ROOT);
 const pins = h.pins || [];
-const pending = pins.filter(p => p.approved !== true);
+const pending = pins.filter(p => p.approved !== true && !p.rejected);   // 제외한 칸(rejected)은 다시 묻지 않는다
 const show = p => p.date + ' ' + p.ms + ' · ' + (p.weapon ? p.weapon + ' ' + p.path : p.field) + ' : '
   + JSON.stringify(p.sub ? p.sub.from : p.was) + ' → ' + JSON.stringify(p.sub ? p.sub.to : p.value);
 for (const p of pending) console.log('NOTICE 위키 이력 반영 · 확인 전(빌드에 안 얹음) · ' + show(p) + ' — 확인 뒤 extract_history_reflect.js --approve');

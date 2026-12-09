@@ -206,7 +206,12 @@ for (const f of fs.readdirSync(WIKI).filter(x => x.endsWith('.html'))) {
         manual: /タッチパッドを押す/.test(line),
         // HP 문턱 뒤에 다른 조건(かつ · カウンターが成立した場合 …)이 이어지면 대결이 HP 로 켜지 않는다(core.HP_AND_RE 한 곳)
         // (HP 문턱 hp 가 있는 스킬에만 뜻이 있다 — 없는 스킬에 붙이면 표만 불어난다)
-        hpAnd: /機体HPが?\s*\d+\s*[%％]以下/.test(line) && HP_AND_RE.test(line)
+        hpAnd: /機体HPが?\s*\d+\s*[%％]以下/.test(line) && HP_AND_RE.test(line),
+        /* 「サイコミュ兵装以外の射撃属性与ダメージ ＋20%」(フルアタック 16기) — 사이코뮤 무장에는 안 붙는다.
+           표시가 없어 사이코 플레이트(G 도어즈)에도 +20% 가 붙었다(2026-12-09 업데이트 점검). 앱·대결이 무장을 보고 뺀다. */
+        notPsy: /サイコミュ兵装以外[^。/]{0,30}(?:与ダメージ|与えるダメージ)/.test(line),
+        // 「空中にいる…敵機に対し」(対空射撃補助) — 상대가 공중일 때만. 대결은 상대 자세를 몰라 손으로 켠다(부여받을 때 hpAnd 로 넘긴다)
+        airTarget: /空中にいる[^。/]{0,20}敵機/.test(line)
       });
     }
   }
@@ -269,7 +274,11 @@ for (const f of fs.readdirSync(WIKI).filter(x => x.endsWith('.html'))) {
       speed: src.speed || 0, hispeed: src.hispeed || 0, thruster: src.thruster || 0,
       turn: src.turn || 0, hpUp: src.hpUp || 0,
       // 발동 조건은 부모(부여한 스킬)의 것을 따른다
-      forever: g.forever, secs: g.secs, hp: g.hp, manual: g.manual
+      forever: g.forever, secs: g.secs, hp: g.hp, manual: g.manual,
+      /* 부모가 HP 로 켜져도 **상대가 공중일 때만** 걸리는 효과(対空射撃補助)는 HP 만으로 켜면 거짓이다 —
+         G 도어즈 공진(HP 50%)이 부여한 대공 사격 보조가 지상의 범용에게도 +50% 로 붙었다(2026-12-09).
+         HP 문턱 + 다른 조건과 같게(hpAnd) 손으로 켜게 한다. */
+      hpAnd: !!g.hp && !!src.airTarget
     });
   }
   if (added.size) console.log('부여 스킬 자동 반영 ' + added.size + '건: '
@@ -365,6 +374,7 @@ if (process.argv.includes('--ui')) {
       skills.push({
         name, nameKo: koSkill(name),
         forever: top.forever, secs: top.secs, hp: top.hp, manual: top.manual, ...(top.hpAnd ? { hpAnd: true } : {}),
+        ...(mine.some(x => x.notPsy) ? { notPsy: true } : {}),   // 사이코뮤 무장에는 피해 % 가 안 붙는다(フルアタック)
         levels
       });
     }

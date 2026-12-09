@@ -376,7 +376,7 @@
         const kind = dmgKey(w) === 'melee' ? 'melee' : 'shoot';
         // 무장 표(dmgCell)와 **같은 함수**를 쓴다 — 따로 구현해 두었다가 카드만 어긋난 적이 있다
         const withoutSkill = weaponHitDamage(w, base, corrBare[dmgKey(w)] || 0, wm, [], postureEtc(w));
-        const one = weaponHitDamage(w, base, corr[dmgKey(w)] || 0, wm, skillDmgPctList(kind), postureEtc(w) + skEtc(w));
+        const one = weaponHitDamage(w, base, corr[dmgKey(w)] || 0, wm, skillDmgPctList(kind, w), postureEtc(w) + skEtc(w));
         return { base, one, n, gain: withoutSkill - base, skillGain: one - withoutSkill, total: one * n };
       };
       // ⑤ 쿨타임 / 발사간격
@@ -422,7 +422,7 @@
       const kind = dmgKey(w) === 'melee' ? 'melee' : 'shoot';
       return {
         noSk: weaponHitDamage(w, base, corrBare[dmgKey(w)] || 0, wm, [], postureEtc(w)),
-        withSk: weaponHitDamage(w, base, corr[dmgKey(w)] || 0, wm, skillDmgPctList(kind), postureEtc(w) + skEtc(w))
+        withSk: weaponHitDamage(w, base, corr[dmgKey(w)] || 0, wm, skillDmgPctList(kind, w), postureEtc(w) + skEtc(w))
       };
     });
     return out;

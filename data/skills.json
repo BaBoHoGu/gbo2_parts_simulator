@@ -2113,6 +2113,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -3310,6 +3311,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -4365,6 +4367,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -5856,6 +5859,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -6463,6 +6467,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -6943,6 +6948,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -7368,6 +7374,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -9015,6 +9022,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -10271,6 +10279,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -10498,6 +10507,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -11110,6 +11120,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -11141,6 +11152,7 @@
    "secs": null,
    "hp": 50,
    "manual": false,
+   "hpAnd": true,
    "levels": [
     {
      "from": 1,
@@ -13606,6 +13618,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -14476,6 +14489,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -14652,6 +14666,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -15173,6 +15188,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
@@ -15274,6 +15290,7 @@
    "secs": null,
    "hp": null,
    "manual": false,
+   "notPsy": true,
    "levels": [
     {
      "from": 1,
