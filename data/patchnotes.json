@@ -1,5 +1,5 @@
 {
- "확인일": "2026-12-08",
+ "확인일": "2026-12-09",
  "출처": "공식 한국어 공지 bo2.ggame.jp/kr (유닛 관련 조정) + 위키 아카이브 업데이트 이력",
  "patches": [
   {
@@ -20813,6 +20813,52 @@
           "・스킬 「강제 분사 장치 LV1」→「LV2」로 상승(더불어 상위 LV도 상승)",
           "・스킬 「등 옵션 특수 완충재 LV3」→「LV4」로 상승(더불어 상위 LV도 상승)",
           "・스킬 「어깨 옵션 특수 완충재 LV2」→「LV3」으로 상승(더불어 상위 LV도 상승)"
+         ],
+         "fill": [
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "20500",
+             "to": "24000"
+            },
+            {
+             "lv": "LV2",
+             "from": "22500",
+             "to": "26000"
+            },
+            {
+             "lv": "LV3",
+             "from": "24500",
+             "to": "28000"
+            }
+           ]
+          },
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "115",
+             "to": "120"
+            },
+            {
+             "lv": "LV2",
+             "from": "120",
+             "to": "125"
+            },
+            {
+             "lv": "LV3",
+             "from": "125",
+             "to": "130"
+            }
+           ]
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
          ]
         },
         {
@@ -20831,6 +20877,47 @@
           "・탄속 상승",
           "【집속 2단계】",
           "・히트한 대상에 비틀거림(대)를 주는 빔 발사 가능"
+         ],
+         "fill": [
+          null,
+          null,
+          null,
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "2700",
+             "to": "2800"
+            },
+            {
+             "lv": "LV2",
+             "from": "2900",
+             "to": "3000"
+            },
+            {
+             "lv": "LV3",
+             "from": "3100",
+             "to": "3200"
+            }
+           ]
+          },
+          null,
+          {
+           "from": "35%",
+           "to": "65%"
+          },
+          null,
+          {
+           "from": "3600",
+           "to": "3800"
+          },
+          {
+           "from": "65%",
+           "to": "70%"
+          },
+          null,
+          null,
+          null
          ]
         },
         {
@@ -20840,6 +20927,14 @@
           "・탄속 상승",
           "・비틀거림 축적치 상승",
           "・탄이 조준점 중심으로 날아가도록 변경"
+         ],
+         "fill": [
+          null,
+          {
+           "from": "12% x2",
+           "to": "17% x2"
+          },
+          null
          ]
         },
         {
@@ -20851,6 +20946,16 @@
           "・리미터 해제 기능 추가",
           "【리미터 해제】",
           "・성능이 변화하며 히트 게이지 소비 없이 사격 가능"
+         ],
+         "fill": [
+          null,
+          {
+           "from": "0.75",
+           "to": "0.5"
+          },
+          null,
+          null,
+          null
          ]
         },
         {
@@ -20860,6 +20965,32 @@
           "・위력 「1450」→「1500」으로 상승(더불어 상위 LV도 상승)",
           "・탄속 상승",
           "・무장 전환 시간 단축"
+         ],
+         "fill": [
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "1450",
+             "to": "1500"
+            },
+            {
+             "lv": "LV2",
+             "from": "1550",
+             "to": "1650"
+            },
+            {
+             "lv": "LV3",
+             "from": "1650",
+             "to": "1800"
+            }
+           ]
+          },
+          null,
+          {
+           "from": "0.75",
+           "to": "0.5"
+          }
          ]
         }
        ]
@@ -20950,7 +21081,330 @@
        }
       ]
      },
-     "wiki": null,
+     "wiki": [
+      {
+       "depth": 0,
+       "text": "機体HP上昇",
+       "buff": true,
+       "ko": "기체 HP 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：20500 → 24000 Lv2：22500 → 26000 Lv3：24500 → 28000",
+       "buff": true,
+       "ko": "Lv1：20500 → 24000 Lv2：22500 → 26000 Lv3：24500 → 28000"
+      },
+      {
+       "depth": 0,
+       "text": "スピード上昇",
+       "buff": true,
+       "ko": "스피드 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：115 → 120 Lv2：120 → 125 Lv3：125 → 130",
+       "buff": true,
+       "ko": "Lv1：115 → 120 Lv2：120 → 125 Lv3：125 → 130"
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「強制噴射装置」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「강제 분사 장치」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：LV1 → LV2 LV2-3機体：LV2 → LV3",
+       "buff": true,
+       "ko": "LV1기체：LV1 → LV2 LV2-3기체：LV2 → LV3",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「胸部Iフィールド」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「흉부 I 필드」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-3機体：LV1 → LV2",
+       "buff": true,
+       "ko": "LV1-3기체：LV1 → LV2",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「肩部オプション特殊緩衝材」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「숄더 옵션 특수 완충재」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：LV2 → LV3 LV2-3機体：LV3 → LV4",
+       "buff": true,
+       "ko": "LV1기체：LV2 → LV3 LV2-3기체：LV3 → LV4",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「背部オプション特殊緩衝材」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「뒤 옵션 특수 완충재」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：LV3 → LV4 LV2-3機体：LV4 → LV5",
+       "buff": true,
+       "ko": "LV1기체：LV3 → LV4 LV2-3기체：LV4 → LV5",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「射撃出力リミッター解除」付与",
+       "buff": true,
+       "ko": "기체 스킬「사격 출력 리미터 해제」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-3機体：無し → LV1",
+       "buff": true,
+       "ko": "LV1-3기체：없음 → LV1",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「停止射撃姿勢制御」付与",
+       "buff": true,
+       "ko": "기체 스킬「정지 사격 자세 제어」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-3機体：無し → LV2",
+       "buff": true,
+       "ko": "LV1-3기체：없음 → LV2",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "FA百式改用L・メガ・バスター",
+       "buff": null,
+       "ko": "FA 백식 개량형용 L 메가 버스터",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "非集束",
+       "buff": null,
+       "ko": "통상",
+       "left": false
+      },
+      {
+       "depth": 3,
+       "text": "Lv1：2700 → 2800 Lv2：2900 → 3000 Lv3：3100 → 3200",
+       "buff": true,
+       "ko": "Lv1：2700 → 2800 Lv2：2900 → 3000 Lv3：3100 → 3200"
+      },
+      {
+       "depth": 2,
+       "text": "集束",
+       "buff": null,
+       "ko": "집속",
+       "left": false
+      },
+      {
+       "depth": 3,
+       "text": "Lv1：3600 → 3800 Lv2：3950 → 4100 Lv3：4300 → 4400",
+       "buff": true,
+       "ko": "Lv1：3600 → 3800 Lv2：3950 → 4100 Lv3：4300 → 4400"
+      },
+      {
+       "depth": 1,
+       "text": "オーバーヒート復帰時間短縮",
+       "buff": true,
+       "ko": "오버 히트 복귀 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "15秒 → 12秒",
+       "buff": true,
+       "ko": "15초 → 12초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "集束時間短縮",
+       "buff": true,
+       "ko": "집속 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "3.5秒 → 2秒",
+       "buff": true,
+       "ko": "3.5초 → 2초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "非集束：35% → 65% 集束：65% → 70%",
+       "buff": true,
+       "ko": "통상：35% → 65% 집속：65% → 70%",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "弾速上昇",
+       "buff": true,
+       "ko": "탄속 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "スキル「射撃出力リミッター解除」対応兵装に変更",
+       "buff": true,
+       "ko": "스킬「사격 출력 리미터 해제」 대응 무장으로 변경",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "ミサイル・ポッド",
+       "buff": null,
+       "ko": "미사일 포드",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "12% x2 → 17% x2",
+       "buff": true,
+       "ko": "12% x2 → 17% x2"
+      },
+      {
+       "depth": 1,
+       "text": "弾速上昇",
+       "buff": true,
+       "ko": "탄속 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "弾がレティクルの中心に飛ぶように変更",
+       "buff": true,
+       "ko": "탄이 조준점 중심으로 날아가도록 변경",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "メガ粒子砲",
+       "buff": null,
+       "ko": "메가입자포",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "ヒート率軽減",
+       "buff": true,
+       "ko": "히트율 경감",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "35% → 32%",
+       "buff": true,
+       "ko": "35% → 32%"
+      },
+      {
+       "depth": 1,
+       "text": "切り替え時間短縮",
+       "buff": true,
+       "ko": "무장 전환 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "0.75秒 → 0.5秒",
+       "buff": true,
+       "ko": "0.75초 → 0.5초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "リミッター解除機能付与",
+       "buff": true,
+       "ko": "리미터 해제 기능 부여",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "ビーム・キャノン×2",
+       "buff": null,
+       "ko": "빔 캐논×2",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：1450 → 1500 Lv2：1550 → 1650 Lv3：1650 → 1800",
+       "buff": true,
+       "ko": "Lv1：1450 → 1500 Lv2：1550 → 1650 Lv3：1650 → 1800"
+      },
+      {
+       "depth": 1,
+       "text": "切り替え時間短縮",
+       "buff": true,
+       "ko": "무장 전환 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "0.75秒 → 0.5秒",
+       "buff": true,
+       "ko": "0.75초 → 0.5초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "弾速上昇",
+       "buff": true,
+       "ko": "탄속 상승",
+       "left": false
+      }
+     ],
      "ja": {
       "name": "フルアーマー百式改",
       "sections": [
@@ -21106,45 +21560,7 @@
         }
        ]
       }
-     },
-     "miss": [
-      {
-       "s": 0,
-       "r": 1,
-       "l": 5,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 1,
-       "l": 7,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 1,
-       "l": 8,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 2,
-       "l": 1,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 3,
-       "l": 1,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 4,
-       "l": 2,
-       "why": "wait"
-      }
-     ]
+     }
     },
     {
      "ko": "네모 캐논",
@@ -25022,6 +25438,15 @@
           "・쿨타임 「4.5」→「4.0」으로 단축",
           "・오버 히트 「15.0」→「12.0」으로 단축",
           "・비틀거림 축적치 상승"
+         ],
+         "fill": [
+          null,
+          null,
+          null,
+          {
+           "from": "10% x2",
+           "to": "25% x2"
+          }
          ]
         },
         {
@@ -25030,6 +25455,16 @@
          "changes": [
           "・하격투 보정 상승",
           "・무장 전환 시간 단축"
+         ],
+         "fill": [
+          {
+           "from": "160%",
+           "to": "180%"
+          },
+          {
+           "from": "0.77",
+           "to": "0.5"
+          }
          ]
         },
         {
@@ -25038,6 +25473,13 @@
          "changes": [
           "・탄 수 「40」→「80」으로 증가",
           "・비틀거림 축적치 상승"
+         ],
+         "fill": [
+          null,
+          {
+           "from": "5%",
+           "to": "8%"
+          }
          ]
         },
         {
@@ -25054,6 +25496,13 @@
          "changes": [
           "・비틀거림 축적치 상승",
           "・조준 방향으로 유도되도록 변경"
+         ],
+         "fill": [
+          {
+           "from": "17%",
+           "to": "25%"
+          },
+          null
          ]
         },
         {
@@ -25063,6 +25512,14 @@
           "・재장전 시간 「18.0」→「12.0」으로 단축",
           "・탄속 상승",
           "・비틀거림 축적치 상승"
+         ],
+         "fill": [
+          null,
+          null,
+          {
+           "from": "10%",
+           "to": "20%"
+          }
          ]
         },
         {
@@ -25078,6 +25535,32 @@
           "・쿨타임 단축",
           "・집속 시간 단축",
           "・비틀거림 축적치 상승"
+         ],
+         "fill": [
+          null,
+          null,
+          null,
+          {
+           "from": "40% x6",
+           "to": "50% x6"
+          },
+          null,
+          {
+           "from": "1500",
+           "to": "1600"
+          },
+          {
+           "from": "4.0",
+           "to": "2.0"
+          },
+          {
+           "from": "3.0",
+           "to": "2.5"
+          },
+          {
+           "from": "10% x3",
+           "to": "50% x3"
+          }
          ]
         },
         {
@@ -25146,7 +25629,471 @@
        }
       ]
      },
-     "wiki": null,
+     "wiki": [
+      {
+       "depth": 0,
+       "text": "機体HP上昇",
+       "buff": true,
+       "ko": "기체 HP 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：25000 → 28000",
+       "buff": true,
+       "ko": "Lv1：25000 → 28000"
+      },
+      {
+       "depth": 0,
+       "text": "スラスター上昇",
+       "buff": true,
+       "ko": "슬러스터 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "70 → 75",
+       "buff": true,
+       "ko": "70 → 75"
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「能力UP「バイオセンサーJ」」",
+       "buff": null,
+       "ko": "기체 스킬「능력UP「바이오센서 J」」",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "被ダメージ40%軽減効果追加",
+       "buff": true,
+       "ko": "피해 대미지 40% 경감 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "汎用カテゴリからの被ダメージ20%軽減効果追加",
+       "buff": true,
+       "ko": "범용 카테고리에서 받는 대미지 20% 경감 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「強制噴射装置」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「강제 분사 장치」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：LV1 → LV2",
+       "buff": true,
+       "ko": "LV1기체：LV1 → LV2",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「レジストムーブ」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「레지스트 무브」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：LV1 → LV2",
+       "buff": true,
+       "ko": "LV1기체：LV1 → LV2",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「ダメージコントロール」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「대미지 컨트롤」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：LV1 → LV2",
+       "buff": true,
+       "ko": "LV1기체：LV1 → LV2",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "FAΖΖG用D・B・ライフル",
+       "buff": null,
+       "ko": "FAΖΖG용 D·B 라이플",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：1500 → 1600",
+       "buff": true,
+       "ko": "Lv1：1500 → 1600"
+      },
+      {
+       "depth": 1,
+       "text": "発射間隔短縮",
+       "buff": true,
+       "ko": "발사 간격 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "4.5秒 → 4秒",
+       "buff": true,
+       "ko": "4.5초 → 4초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "オーバーヒート復帰時間短縮",
+       "buff": true,
+       "ko": "오버 히트 복귀 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "15秒 → 12秒",
+       "buff": true,
+       "ko": "15초 → 12초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "10% x2 → 25% x2",
+       "buff": true,
+       "ko": "10% x2 → 25% x2"
+      },
+      {
+       "depth": 0,
+       "text": "FAΖΖG用H・B・サーベル",
+       "buff": null,
+       "ko": "FAΖΖG용 H·B 사벨",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "切り替え時間短縮",
+       "buff": true,
+       "ko": "무장 전환 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "0.77秒 → 0.5秒",
+       "buff": true,
+       "ko": "0.77초 → 0.5초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "下格闘補正上昇",
+       "buff": true,
+       "ko": "하격투 보정 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "160% → 180%",
+       "buff": true,
+       "ko": "160% → 180%"
+      },
+      {
+       "depth": 0,
+       "text": "ダブル・バルカン",
+       "buff": null,
+       "ko": "더블 발칸",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "弾数増加",
+       "buff": true,
+       "ko": "탄 수 증가",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "40 → 80",
+       "buff": true,
+       "ko": "40 → 80"
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "5% → 8%",
+       "buff": true,
+       "ko": "5% → 8%"
+      },
+      {
+       "depth": 0,
+       "text": "ダブル・キャノン",
+       "buff": null,
+       "ko": "더블 캐논",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "発射間隔短縮",
+       "buff": true,
+       "ko": "발사 간격 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "4秒 → 3.5秒",
+       "buff": true,
+       "ko": "4초 → 3.5초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "オーバーヒート復帰時間短縮",
+       "buff": true,
+       "ko": "오버 히트 복귀 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "22秒 → 15秒",
+       "buff": true,
+       "ko": "22초 → 15초",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "背部ミサイル・ランチャーx2",
+       "buff": null,
+       "ko": "등 미사일 런처 x2",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "17% → 25%",
+       "buff": true,
+       "ko": "17% → 25%"
+      },
+      {
+       "depth": 1,
+       "text": "照準誘導効果追加",
+       "buff": true,
+       "ko": "조준 유도 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "肩部6連装S・M・Lx2［焼夷］",
+       "buff": null,
+       "ko": "어깨6연장 S·M·Lx2[소이]",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "リロード時間短縮",
+       "buff": true,
+       "ko": "재장전 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "18秒 → 12秒",
+       "buff": true,
+       "ko": "18초 → 12초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "10% → 20%",
+       "buff": true,
+       "ko": "10% → 20%"
+      },
+      {
+       "depth": 1,
+       "text": "弾速上昇",
+       "buff": true,
+       "ko": "탄속 상승",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "頭部ハイ・メガ・キャノン",
+       "buff": null,
+       "ko": "머리 하이 메가 캐논",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：1900 → 2000",
+       "buff": true,
+       "ko": "Lv1：1900 → 2000"
+      },
+      {
+       "depth": 1,
+       "text": "オーバーヒート復帰時間短縮",
+       "buff": true,
+       "ko": "오버 히트 복귀 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "180秒 → 60秒",
+       "buff": true,
+       "ko": "180초 → 60초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "40% x6 → 50% x6",
+       "buff": true,
+       "ko": "40% x6 → 50% x6"
+      },
+      {
+       "depth": 0,
+       "text": "頭部ハイ・メガ・キャノン［連動射撃］",
+       "buff": null,
+       "ko": "머리 하이 메가 캐논[연동사격]",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：1500 → 1600",
+       "buff": true,
+       "ko": "Lv1：1500 → 1600"
+      },
+      {
+       "depth": 1,
+       "text": "発射間隔短縮",
+       "buff": true,
+       "ko": "발사 간격 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "4秒 → 2秒",
+       "buff": true,
+       "ko": "4초 → 2초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "集束時間短縮",
+       "buff": true,
+       "ko": "집속 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "3秒 → 2.5秒",
+       "buff": true,
+       "ko": "3초 → 2.5초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "10% x3 → 50% x3",
+       "buff": true,
+       "ko": "10% x3 → 50% x3"
+      },
+      {
+       "depth": 0,
+       "text": "腹部ハイ・メガ・キャノン",
+       "buff": null,
+       "ko": "배 하이 메가 캐논",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "オーバーヒート復帰時間短縮",
+       "buff": true,
+       "ko": "오버 히트 복귀 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "90秒 → 40秒",
+       "buff": true,
+       "ko": "90초 → 40초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "集束時間短縮",
+       "buff": true,
+       "ko": "집속 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "5秒 → 4秒",
+       "buff": true,
+       "ko": "5초 → 4초",
+       "left": false
+      }
+     ],
      "ja": {
       "name": "フルアーマーＺＺガンダム",
       "sections": [
@@ -25296,75 +26243,7 @@
         }
        ]
       }
-     },
-     "miss": [
-      {
-       "s": 0,
-       "r": 1,
-       "l": 3,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 2,
-       "l": 0,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 2,
-       "l": 1,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 3,
-       "l": 1,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 5,
-       "l": 0,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 6,
-       "l": 2,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 7,
-       "l": 3,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 7,
-       "l": 5,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 7,
-       "l": 6,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 7,
-       "l": 7,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 7,
-       "l": 8,
-       "why": "wait"
-      }
-     ]
+     }
     },
     {
      "ko": "G 도어즈",
@@ -25394,6 +26273,19 @@
           "・재장전 「12.0」→「10.0」으로 단축",
           "・비틀거림 축적치 상승",
           "・무장 전환 시간 단축"
+         ],
+         "fill": [
+          null,
+          null,
+          null,
+          {
+           "from": "20%",
+           "to": "40%"
+          },
+          {
+           "from": "0.77",
+           "to": "0.5"
+          }
          ]
         },
         {
@@ -25401,6 +26293,12 @@
          "weapon": "G 도어즈용 빔 사벨×2",
          "changes": [
           "・하격투 보정 상승"
+         ],
+         "fill": [
+          {
+           "from": "130%",
+           "to": "150%"
+          }
          ]
         },
         {
@@ -25409,6 +26307,13 @@
          "changes": [
           "・위력 「80」→「100」으로 상승",
           "・비틀거림 축적치 상승"
+         ],
+         "fill": [
+          null,
+          {
+           "from": "3% x2",
+           "to": "5% x2"
+          }
          ]
         },
         {
@@ -25419,6 +26324,15 @@
           "・재장전 시간 「15.0」→「12.0」으로 단축",
           "・연사 속도 상승",
           "・비틀거림 축적치 상승"
+         ],
+         "fill": [
+          null,
+          null,
+          null,
+          {
+           "from": "13% x4",
+           "to": "25% x4"
+          }
          ]
         },
         {
@@ -25430,6 +26344,16 @@
           "・공격에 들어가는 데 걸리는 시간을 단축해 명중하기 쉽게 개선",
           "・스킬 「사이코 플레이트 공진(GD)」 대응 무장으로 변경",
           "・적기에 히트한 플레이트의 수에 따라 재장전 시간이 변동되도록 변경"
+         ],
+         "fill": [
+          null,
+          {
+           "from": "5% x8発 x3射",
+           "to": "7% x8発 x3射"
+          },
+          null,
+          null,
+          null
          ]
         },
         {
@@ -25513,7 +26437,431 @@
        }
       ]
      },
-     "wiki": null,
+     "wiki": [
+      {
+       "depth": 0,
+       "text": "機体HP上昇",
+       "buff": true,
+       "ko": "기체 HP 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：24000 → 27000",
+       "buff": true,
+       "ko": "Lv1：24000 → 27000"
+      },
+      {
+       "depth": 0,
+       "text": "スラスター上昇",
+       "buff": true,
+       "ko": "슬러스터 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "70 → 75",
+       "buff": true,
+       "ko": "70 → 75"
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「サイコプレート共振（GD）」",
+       "buff": null,
+       "ko": "기체 스킬「사이코플레이트 공진 (GD)」",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "対応兵装の性能が変化する効果追加",
+       "buff": true,
+       "ko": "대응 무장의 성능이 변화하는 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "汎用カテゴリからの被ダメージ30%軽減効果追加",
+       "buff": true,
+       "ko": "범용 카테고리에서 받는 대미지 30% 경감 효과 추가",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「強制噴射装置」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「강제 분사 장치」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：LV2 → LV3",
+       "buff": true,
+       "ko": "LV1기체：LV2 → LV3",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「高性能バランサー」削除",
+       "buff": null,
+       "ko": "기체 스킬「고성능 밸런서」 삭제",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「格闘戦複合システム」付与",
+       "buff": true,
+       "ko": "기체 스킬「격투전 복합 시스템」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：無し → LV1",
+       "buff": true,
+       "ko": "LV1기체：없음 → LV1",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「フルアタック」付与",
+       "buff": true,
+       "ko": "기체 스킬「풀 어택」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：無し → LV1",
+       "buff": true,
+       "ko": "LV1기체：없음 → LV1",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "G・ドアーズ用ビーム・ライフル",
+       "buff": null,
+       "ko": "G 도어즈용 빔 라이플",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：2400 → 2700",
+       "buff": true,
+       "ko": "Lv1：2400 → 2700"
+      },
+      {
+       "depth": 1,
+       "text": "発射間隔短縮",
+       "buff": true,
+       "ko": "발사 간격 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "4秒 → 3.5秒",
+       "buff": true,
+       "ko": "4초 → 3.5초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "リロード時間短縮",
+       "buff": true,
+       "ko": "재장전 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "12秒 → 10秒",
+       "buff": true,
+       "ko": "12초 → 10초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "切り替え時間短縮",
+       "buff": true,
+       "ko": "무장 전환 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "0.77秒 → 0.5秒",
+       "buff": true,
+       "ko": "0.77초 → 0.5초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "20% → 40%",
+       "buff": true,
+       "ko": "20% → 40%"
+      },
+      {
+       "depth": 0,
+       "text": "G・ドアーズ用B・サーベルx2",
+       "buff": null,
+       "ko": "G 도어즈용 B 사벨 x2",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "下格闘補正上昇",
+       "buff": true,
+       "ko": "하격투 보정 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "130% → 150%",
+       "buff": true,
+       "ko": "130% → 150%"
+      },
+      {
+       "depth": 0,
+       "text": "G・ドアーズ用頭部バルカン砲x2",
+       "buff": null,
+       "ko": "G 도어즈용 머리 발칸 포 x2",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：80 → 100",
+       "buff": true,
+       "ko": "Lv1：80 → 100"
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "3% x2 → 5% x2",
+       "buff": true,
+       "ko": "3% x2 → 5% x2"
+      },
+      {
+       "depth": 0,
+       "text": "G・ドアーズ用B・R［速射］",
+       "buff": null,
+       "ko": "G 도어즈용 B·R[속사]",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：600 → 700",
+       "buff": true,
+       "ko": "Lv1：600 → 700"
+      },
+      {
+       "depth": 1,
+       "text": "連射性能上昇",
+       "buff": true,
+       "ko": "연사 속도 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "?発/分 → 360発/分",
+       "buff": true,
+       "ko": "?발/분 → 360발/분",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "リロード時間短縮",
+       "buff": true,
+       "ko": "재장전 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "15秒 → 12秒",
+       "buff": true,
+       "ko": "15초 → 12초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "13% x4 → 25% x4",
+       "buff": true,
+       "ko": "13% x4 → 25% x4"
+      },
+      {
+       "depth": 0,
+       "text": "サイコプレート［射出］",
+       "buff": null,
+       "ko": "사이코플레이트[사출]",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：300 → 330",
+       "buff": true,
+       "ko": "Lv1：300 → 330"
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "5% x8発 x3射 → 7% x8発 x3射",
+       "buff": true,
+       "ko": "5% x8발 x3사 → 7% x8발 x3사",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "攻撃に入るまでの時間を短縮し、命中しやすく改善",
+       "buff": true,
+       "ko": "공격에 들어가는 시간을 단축해 명중하기 쉽게 개선",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "スキル「サイコプレート共振（GD）」対応兵装に変更",
+       "buff": true,
+       "ko": "스킬「사이코플레이트 공진 (GD)」 대응 무장으로 변경",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "敵機にヒットしたプレートの数に応じてリロード時間が変動するように変更",
+       "buff": true,
+       "ko": "적기에 히트한 플레이트의 수에 따라 재장전 시간이 변동되도록 변경",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "サイコプレート［防御］",
+       "buff": null,
+       "ko": "사이코플레이트[방어]",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "リロード時間短縮",
+       "buff": true,
+       "ko": "재장전 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "30秒 → 20秒",
+       "buff": true,
+       "ko": "30초 → 20초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "スキル「サイコプレート共振（GD）」対応兵装に変更",
+       "buff": true,
+       "ko": "스킬「사이코플레이트 공진 (GD)」 대응 무장으로 변경",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "サイコプレート［全射出］",
+       "buff": null,
+       "ko": "사이코플레이트[전 사출]",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：1200 → 1300",
+       "buff": true,
+       "ko": "Lv1：1200 → 1300"
+      },
+      {
+       "depth": 1,
+       "text": "リロード時間短縮",
+       "buff": true,
+       "ko": "재장전 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "15秒 → 13秒",
+       "buff": true,
+       "ko": "15초 → 13초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "弾速上昇",
+       "buff": true,
+       "ko": "탄속 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "スキル「サイコプレート共振（GD）」対応兵装に変更",
+       "buff": true,
+       "ko": "스킬「사이코플레이트 공진 (GD)」 대응 무장으로 변경",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "敵機にヒットしたプレートの数に応じてリロード時間が変動するように変更",
+       "buff": true,
+       "ko": "적기에 히트한 플레이트의 수에 따라 재장전 시간이 변동되도록 변경",
+       "left": false
+      }
+     ],
      "ja": {
       "name": "Ｇ・ドアーズ",
       "sections": [
@@ -25663,45 +27011,9 @@
      "miss": [
       {
        "s": 0,
-       "r": 1,
-       "l": 3,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 1,
-       "l": 4,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 2,
-       "l": 0,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 3,
-       "l": 1,
-       "why": "wait"
-      },
-      {
-       "s": 0,
        "r": 4,
        "l": 2,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 4,
-       "l": 3,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 5,
-       "l": 1,
-       "why": "wait"
+       "why": "wikiq"
       }
      ]
     },
@@ -53305,7 +54617,7 @@
      "날짜출처": "위키"
     }
    ],
-   "kind": "both"
+   "kind": "balance"
   }
  ]
 }
