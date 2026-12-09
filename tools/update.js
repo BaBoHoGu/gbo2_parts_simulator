@@ -265,16 +265,110 @@ async function detectPatch(msList) {
   }
   if (staleAll.length) console.log(`  ⚠ 무장/스킬 누락  ${staleAll.length}기`
     + (staleMechs.length ? ` — ${staleMechs.length}기 재수신` : ''));
-  if (skipped) console.log(`  (최근 24h 시도했으나 위키가 여전히 빈 ${skipped}건은 건너뜀 — data/wiki_attempts.json)`);
+  if (skipped && !CHECK_ONLY) console.log(`  (최근 24h 시도했으나 위키가 여전히 빈 ${skipped}건은 건너뜀 — data/wiki_attempts.json)`);
   if (seeded) console.log(`  · 위키 감시 목록을 처음 만듭니다 — 최근 기체 ${seeded}개부터 지켜봅니다.`);
   if (watchIds.length) console.log(`  · 아직 채워지는 중일 수 있는 페이지 ${watchIds.length}개를 다시 받습니다`
     + ` (감시 ${Object.keys(watch).length}개 — data/wiki_watch.json)`);
   if (rollIds.length) console.log(`  · 캐시가 가장 오래된 ${rollIds.length}개도 돌아봅니다 (순회 — 전체 한 바퀴에 약 ${Math.ceil(baseByPage.size / ROLL)}번)`);
 
+  /* 받을 위키 페이지 — 반영(c)과 확인(--check)이 **같은 목록**을 쓴다.
+     log=false 면 안내 줄을 안 찍는다(확인에서 한 번, 반영에서 또 찍지 않게). */
+  function wikiTargets(staleList, log) {
+    const ids = new Set();
+    /* **감시에 올릴 것은 따로 모은다.** 받는 것과 감시하는 것은 다른 일이다 —
+       예전엔 받은 페이지를 전부 감시에 넣어, 순회로 훑은 **오래된 기체까지** 딸려 들어갔다.
+       그 결과 감시 목록이 189개로 불어났고 그 중 80개가 육전형 건담·돔 같은 옛 기체였다.
+       감시의 이유는 「위키가 **아직 채우는 중**이라 며칠 뒤 값이 달라진다」 하나뿐이다.
+       그런 기체는 둘이다: **새로 들어온 기체**와 **방금 패치로 조정된 기체**. */
+    const watchAdd = new Set();
+    for (const m of added) {
+      const id = pageId(urlOf(m));
+      if (id) { ids.add(id); watchAdd.add(id); }
+    }
+    for (const c of changed) { const id = pageId(urlOf(c.ms)); if (id) ids.add(id); }
+    // 밸런스 패치로 무장이 바뀐 기체.
+    // patchNew 만 보면, 감지가 실패한 채 patch.json 만 새 날짜로 적힌 적이 있을 때
+    // 그 패치는 영영 안 받아진다(실제로 위키가 403 을 주던 동안 그렇게 됐다).
+    // 그래서 '캐시가 패치 날짜보다 오래된' 페이지는 언제나 다시 받는다 — 스스로 복구된다.
+    if (patch.date) {
+      const stamp = Date.parse(patch.date.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3T00:00:00+09:00'));
+      let stale = 0;
+      for (const id of patch.ids) {
+        // 패치 직후 위키는 수치를 며칠에 걸쳐 채운다 — 신규 기체와 같은 이유로 지켜본다
+        if (patchNew) { ids.add(id); watchAdd.add(id); continue; }
+        const f = path.join(ROOT, 'raw', 'wiki', id + '.html');
+        let mt = 0;
+        try { mt = fs.statSync(f).mtimeMs; } catch { mt = 0; }
+        if (!mt || (stamp && mt < stamp)) { ids.add(id); stale++; }
+      }
+      if (log && !patchNew && stale) console.log(`  · 조정 기체 캐시가 패치(${patch.date})보다 오래돼 ${stale}개를 다시 받습니다.`);
+    }
+    for (const m of staleList) { const id = pageId(urlOf(m)); if (id) ids.add(id); }    // A: 누락 기체
+    for (const m of emptyUrlMechs) { const id = pageId(urlOf(m)); if (id) ids.add(id); } // B: 방금 연결된 기체
+    for (const id of watchIds) ids.add(id);                                                // A2: 아직 채워지는 중
+    for (const id of rollIds) ids.add(id);                                                 // A3: 오래된 것 순회
+    return { targetIds: [...ids], watchAdd };
+  }
+
   const nothing = !added.length && !changed.length && !otherChanged.length && !removed.length && !partsChanged && !patchNew
     && !emptyUrlMechs.length && !staleMechs.length && !watchIds.length && !rollIds.length;
   if (nothing) { console.log('\n✔ 이미 최신 상태입니다.'); return; }
-  if (CHECK_ONLY) { console.log('\n(--check: 감지만 하고 반영하지 않았습니다. 반영하려면 --check 없이 실행하세요.)'); return; }
+  if (CHECK_ONLY) {
+    /* 「업데이트 확인」 은 위키까지 본다(사용자 지시 2026-12-09). 예전 --check 는 gbo2.jp 만 비교하고
+       위키는 「다시 받습니다」 라고 목록만 찍어, 무장 수치 조정·누락 기체가 채워졌는지는 반영을 돌려야만 알 수 있었다.
+       캐시(raw/wiki)와 data/ 는 건드리지 않는다 — 임시 폴더에 받아 추출하고 지금 데이터와 견준다.
+       24h 재시도 막이(wiki_attempts)도 확인에서는 무시한다 — 기록을 남기지 않으니 폭주할 일이 없다. */
+    await wikiCheck(wikiTargets(staleAll, false).targetIds);
+    console.log('\n(--check: 감지만 하고 반영하지 않았습니다. 반영하려면 --check 없이 실행하세요.)');
+    return;
+  }
+
+  async function wikiCheck(ids) {
+    if (!ids.length) return;
+    const os = require('os');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gbo2-check-'));
+    const wikiDir = path.join(tmp, 'wiki');
+    fs.mkdirSync(wikiDir);
+    const env = { ...process.env, GBO2_WIKI_DIR: wikiDir, GBO2_DATA_OUT: tmp };
+    const quiet = (script, args) => execFileSync(process.execPath, [path.join('tools', script), ...args],
+      { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] }).toString('utf8');
+    console.log(`\n■ 위키 확인 — 페이지 ${ids.length}개를 받아 지금 데이터와 견줍니다 (캐시·데이터는 그대로)`);
+    try {
+      const log = quiet('fetch_wiki.js', ['--pages=' + ids.join(','), '--force']);
+      const sum = (log.match(/완료 — .*/) || [''])[0];
+      if (sum) console.log('  ' + sum);
+      const failLines = (log.split('실패 목록:')[1] || '').trim();
+      if (failLines) console.log('  받기 실패:\n    ' + failLines.split(/\r?\n/).map(s => s.trim()).join('\n    '));
+      const got = new Set(fs.readdirSync(wikiDir).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)));
+      if (!got.size) { console.log('  ⚠ 받은 페이지가 없어 위키 비교를 못 했습니다.'); return; }
+      quiet('extract_weapons.js', ['--merge']);
+      quiet('extract_ms_skills.js', ['--merge']);
+      const weapNew = JSON.parse(fs.readFileSync(path.join(tmp, 'weapons.json'), 'utf8'));
+      const sklNew = JSON.parse(fs.readFileSync(path.join(tmp, 'ms_skills.json'), 'utf8'));
+      const { diffWeapons, diffSkills } = require('./lib/wikidiff.js');
+      let nChanged = 0;
+      const stillEmpty = [];
+      for (const id of ids) {
+        if (!got.has(id)) continue;
+        const b = baseByPage.get(id) || ('페이지 ' + id);
+        const lines = [...diffWeapons((weapNow[id] || {}).weapons, (weapNew[id] || {}).weapons),
+          ...diffSkills(sklNow[b], sklNew[b])];
+        if (!((weapNew[id] || {}).weapons || []).length || !sklNew[b]) stillEmpty.push(b);
+        if (lines.length) {
+          nChanged++;
+          console.log(`  ● ${b}  (pages/${id})`);
+          lines.slice(0, 10).forEach(l => console.log('     ' + l));
+          if (lines.length > 10) console.log(`     … 외 ${lines.length - 10}줄`);
+        }
+      }
+      console.log(`  무장·스킬이 바뀐 기체  ${nChanged}` + (nChanged ? '  (반영하면 들어갑니다)' : '  (받은 페이지 전부 지금 데이터와 같음)'));
+      if (stillEmpty.length) console.log(`  ⚠ 위키에 아직 무장/스킬이 비어 있음 ${stillEmpty.length}기: ${stillEmpty.slice(0, 6).join(', ')}`);
+    } catch (e) {
+      console.log('  ⚠ 위키 확인 실패: ' + String(e.message).split('\n')[0]);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
 
   // 4) 반영 — 변경 종류에 따라 필요한 단계만 실행한다.
   console.log('\n■ 변경을 반영합니다…');
@@ -361,40 +455,7 @@ async function detectPatch(msList) {
 
   // (c) 위키·무장·스킬 — 신규/변경 기체 + 새 패치로 조정된 기체 + 무장/스킬 누락 기체(A) 를 받아 병합
   if (msChanged || patchNew || staleMechs.length || emptyUrlMechs.length || watchIds.length || rollIds.length) {
-    const ids = new Set();
-    /* **감시에 올릴 것은 따로 모은다.** 받는 것과 감시하는 것은 다른 일이다 —
-       예전엔 받은 페이지를 전부 감시에 넣어, 순회로 훑은 **오래된 기체까지** 딸려 들어갔다.
-       그 결과 감시 목록이 189개로 불어났고 그 중 80개가 육전형 건담·돔 같은 옛 기체였다.
-       감시의 이유는 「위키가 **아직 채우는 중**이라 며칠 뒤 값이 달라진다」 하나뿐이다.
-       그런 기체는 둘이다: **새로 들어온 기체**와 **방금 패치로 조정된 기체**. */
-    const watchAdd = new Set();
-    for (const m of added) {
-      const id = pageId(urlOf(m));
-      if (id) { ids.add(id); watchAdd.add(id); }
-    }
-    for (const c of changed) { const id = pageId(urlOf(c.ms)); if (id) ids.add(id); }
-    // 밸런스 패치로 무장이 바뀐 기체.
-    // patchNew 만 보면, 감지가 실패한 채 patch.json 만 새 날짜로 적힌 적이 있을 때
-    // 그 패치는 영영 안 받아진다(실제로 위키가 403 을 주던 동안 그렇게 됐다).
-    // 그래서 '캐시가 패치 날짜보다 오래된' 페이지는 언제나 다시 받는다 — 스스로 복구된다.
-    if (patch.date) {
-      const stamp = Date.parse(patch.date.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3T00:00:00+09:00'));
-      let stale = 0;
-      for (const id of patch.ids) {
-        // 패치 직후 위키는 수치를 며칠에 걸쳐 채운다 — 신규 기체와 같은 이유로 지켜본다
-        if (patchNew) { ids.add(id); watchAdd.add(id); continue; }
-        const f = path.join(ROOT, 'raw', 'wiki', id + '.html');
-        let mt = 0;
-        try { mt = fs.statSync(f).mtimeMs; } catch { mt = 0; }
-        if (!mt || (stamp && mt < stamp)) { ids.add(id); stale++; }
-      }
-      if (!patchNew && stale) console.log(`  · 조정 기체 캐시가 패치(${patch.date})보다 오래돼 ${stale}개를 다시 받습니다.`);
-    }
-    for (const m of staleMechs) { const id = pageId(urlOf(m)); if (id) ids.add(id); }   // A: 누락 기체
-    for (const m of emptyUrlMechs) { const id = pageId(urlOf(m)); if (id) ids.add(id); } // B: 방금 연결된 기체
-    for (const id of watchIds) ids.add(id);                                                // A2: 아직 채워지는 중
-    for (const id of rollIds) ids.add(id);                                                 // A3: 오래된 것 순회
-    const targetIds = [...ids];
+    const { targetIds, watchAdd } = wikiTargets(staleMechs, true);
     console.log(`  갱신 대상 위키 페이지 ${targetIds.length}개`);
 
     // --pages 로 한정하고 --force 로 강제 재수신한다(캐시를 미리 지우지 않아, 받기 실패해도

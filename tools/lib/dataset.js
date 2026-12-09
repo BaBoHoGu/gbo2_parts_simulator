@@ -19,8 +19,16 @@ function mergeMsAdditions(root, msData) {
   if (!fs.existsSync(p)) return 0;
   const adds = JSON.parse(fs.readFileSync(p, 'utf8'));
   const have = new Set(msData.map(m => m.MS名));
+  /* 보탠 기체의 빈 wiki_url 은 msData.override.json 으로 채운다. 도구들은 override(applyWikiOverride)를
+     **병합 전에** 거는데, 미러에서 내려가 보관된 기체(_keptFromMirror)는 wiki_url 이 빈 채 보관돼
+     그 뒤로 위키를 한 번도 안 받았다 — 팬텀 건담이 「무장/스킬 누락」 으로 굳어 있었다(2026-12-09). */
+  let ov = {};
+  try { ov = JSON.parse(fs.readFileSync(path.join(root, 'data', 'msData.override.json'), 'utf8')); } catch { ov = {}; }
   let n = 0;
-  for (const m of adds) if (m && m.MS名 && !have.has(m.MS名)) { msData.push(m); have.add(m.MS名); n++; }
+  for (const m of adds) if (m && m.MS名 && !have.has(m.MS名)) {
+    if (!String(m.wiki_url || '').trim() && ov[m.MS名] && ov[m.MS名].wiki_url) m.wiki_url = ov[m.MS名].wiki_url;
+    msData.push(m); have.add(m.MS名); n++;
+  }
   return n;
 }
 

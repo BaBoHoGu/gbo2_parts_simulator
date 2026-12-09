@@ -9,7 +9,8 @@ const path = require('path');
 const { parseTable: parseGrid } = require('./lib/table.js');
 
 const ROOT = path.join(__dirname, '..');
-const WIKI = path.join(ROOT, 'raw', 'wiki');
+// GBO2_WIKI_DIR · GBO2_DATA_OUT: update.js --check 용 — 임시 폴더의 페이지를 읽어 지금 데이터에 겹친 결과를 임시 폴더에 쓴다
+const WIKI = process.env.GBO2_WIKI_DIR || path.join(ROOT, 'raw', 'wiki');
 
 // 備考는 원문에서 <br> 로 항목을 나눈다. 공백으로 뭉개면 한 줄로 이어져 읽기 어려우니
 // 구분자를 남긴다.
@@ -590,10 +591,21 @@ for (const f of files) {
 
   attachMeleeMods(weapons, allGrids);   // 격투 무장에 방향·연격 보정을 붙인다
   tagPsycommu(weapons);                 // 사이코뮤 무장 표시(리로드/OH 단축 파츠가 이걸 노린다)
+  /* 위키 틀의 자리 문구(「シールド名」 등)가 무장 이름으로 남아 있으면 **아직 채우는 중인 페이지**다 —
+     스탯 표는 채워져 isStubPage 를 지나도 무장 칸은 틀 그대로다(팬텀 건담 2026-12-09: 같은 무장 4번 + シールド名).
+     기존 값을 지키고 건너뛴다. 다음 수신(감시·누락 재시도)에서 채워지면 들어온다. */
+  const placeholder = weapons.find(w => /^(?:シールド|武器|武装|兵装)名$/.test(String(w.name).trim()));
+  if (placeholder) {
+    const who = (namesByPage.get(id) || [])[0] || ('페이지 ' + id);
+    console.log(`  건너뜀: ${who} — 무장 이름에 위키 틀 문구(${placeholder.name})가 남아 있어 아직 채우는 중으로 봅니다.`);
+    stubbed.push(who);
+    continue;
+  }
   if (weapons.length) out[id] = { names: namesByPage.get(id) || [], weapons };
 }
 
-fs.writeFileSync(DEST, JSON.stringify(out, null, 1));
+const OUT_FILE = process.env.GBO2_DATA_OUT ? path.join(process.env.GBO2_DATA_OUT, 'weapons.json') : DEST;
+fs.writeFileSync(OUT_FILE, JSON.stringify(out, null, 1));
 const mode = MERGE ? `병합(기존 ${baseCount} → ${Object.keys(out).length}, 이번 갱신 ${files.length}페이지)` : `${Object.keys(out).length}/${files.length}`;
 console.log(`페이지 ${mode} · 무장 ${weaponCount}종(실드 ${shieldCount}) · 표 ${tableCount}개 (건너뜀 ${skipped})`);
-console.log('→', path.relative(process.cwd(), DEST), (fs.statSync(DEST).size / 1024).toFixed(0) + 'KB');
+console.log('→', path.relative(process.cwd(), OUT_FILE), (fs.statSync(OUT_FILE).size / 1024).toFixed(0) + 'KB');

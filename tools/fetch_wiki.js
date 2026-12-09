@@ -11,7 +11,8 @@ const https = require('https');
 const { fetchWikiHtml } = require('./lib/wiki_fetch.js');
 
 const ROOT = path.join(__dirname, '..');
-const OUT = path.join(ROOT, 'raw', 'wiki');
+// GBO2_WIKI_DIR: 받을 곳을 돌린다 — update.js --check 가 캐시를 안 건드리고 임시 폴더에 받을 때 쓴다
+const OUT = process.env.GBO2_WIKI_DIR || path.join(ROOT, 'raw', 'wiki');
 const FORCE = process.argv.includes('--force');
 const DELAY_MS = 1200;          // 요청 간 간격
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '

@@ -6,7 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const { parseTable: parseGrid } = require('./lib/table.js');
 const ROOT = path.join(__dirname, '..');
-const WIKI = path.join(ROOT, 'raw', 'wiki');
+// GBO2_WIKI_DIR · GBO2_DATA_OUT: update.js --check 용(extract_weapons 와 같다)
+const WIKI = process.env.GBO2_WIKI_DIR || path.join(ROOT, 'raw', 'wiki');
 const DEST = path.join(ROOT, 'data', 'ms_skills.json');
 // 정상 기체의 스킬 수는 최대 38개다. 그 배를 넘으면 스텁 페이지를 긁은 것으로 본다.
 const SKILL_SANITY_MAX = 80;
@@ -127,6 +128,15 @@ for (const f of files) {
   const marks = [...html.matchAll(/<h[2-5][^>]*>([^<]*スキル情報[^<]*)<\/h[2-5]>/gi)]
     .map(m => ({ at: m.index, label: (m[1].match(/＜([^＞]+)＞/) || [])[1] || '' }));
   if (!marks.length) continue;
+  /* 「スキル情報」 표가 둘 이상인데 모드 이름(＜変形時＞ 등)이 빈 것이 둘 이상이면 **아직 채우는 중인 페이지**다 —
+     두 표가 다 통상 모드로 겹쳐 변형 시 스킬이 통상에 섞인다(팬텀 건담 2026-12-09, 変形機構最適化制御 가 통상 상시로 잡혔다).
+     기존 값을 지키고 건너뛴다. */
+  if (marks.filter(m => !m.label).length > 1) {
+    const who = [...bases][0] || ('페이지 ' + id);
+    console.log(`  건너뜀: ${who} — 스킬 표 ${marks.length}개 중 모드 이름이 빈 것이 여럿이라 아직 채우는 중으로 봅니다.`);
+    skipped.push(who);
+    continue;
+  }
   // 다음 큰 섹션(강화리스트/고찰/概要 등)까지가 스킬 구간
   const endAt = (() => { const m = html.slice(marks[0].at).search(/<h[2-5][^>]*>[^<]*(強化リスト情報|機体考察|機体概要|アップデート履歴)/); return m < 0 ? html.length : marks[0].at + m; })();
 
@@ -154,7 +164,8 @@ for (const f of files) {
   mechs++; modeCount += modes.length;
 }
 
-fs.writeFileSync(DEST, JSON.stringify(out, null, 1) + '\n');
-const kb = (fs.statSync(DEST).size / 1024).toFixed(0);
-console.log(`스킬 추출: 기체 ${Object.keys(out).length}기 (이번 ${mechs}) · 모드 ${modeCount} → data/ms_skills.json ${kb}KB`);
+const OUT_FILE = process.env.GBO2_DATA_OUT ? path.join(process.env.GBO2_DATA_OUT, 'ms_skills.json') : DEST;
+fs.writeFileSync(OUT_FILE, JSON.stringify(out, null, 1) + '\n');
+const kb = (fs.statSync(OUT_FILE).size / 1024).toFixed(0);
+console.log(`스킬 추출: 기체 ${Object.keys(out).length}기 (이번 ${mechs}) · 모드 ${modeCount} → ${path.relative(ROOT, OUT_FILE)} ${kb}KB`);
 if (skipped.length) console.log(`⚠ 스텁으로 보여 건너뛴 기체 ${skipped.length}기: ${skipped.join(', ')}`);
