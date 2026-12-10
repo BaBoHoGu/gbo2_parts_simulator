@@ -337,6 +337,7 @@
     /* ★ 무장 원문의 「スキル発動中」 · 상대 내성만 깎는 스킬 — 판정이 원문(ms_skills)에 있다.
        간이판은 **꺼져 있다 · 없다**고 답한다(지어내 켜면 앱과 다른 수가 나온다). */
     weaponSkillOn: () => false,
+    skillBufferIgnore: () => null,
     wikiPending: () => null,
     foeArmorSkills: () => [],
     /* 「4분 경과」 — 한 판의 시간이라 **양쪽 공통**이다. 앱의 체크를 따른다(교육형 컴퓨터의 4분 뒤 값 ·
@@ -487,7 +488,7 @@
     /* 「攻撃対象の(特殊)緩衝材系スキル無視」 — 맞는 쪽의 완충재 스킬 경감을 **안 받는다**.
        예전엔 이 줄이 없어 무장 34종에서 피해를 작게(발수를 많게) 셌다. 조건은 원문 그대로:
        집속했을 때만 · 하격일 때만 · 「스킬 발동 중」(어느 스킬인지 원문에 없어 **셈에 안 넣고 밝힌다**). */
-    const bi = D.bufferIgnoreOf ? D.bufferIgnoreOf(wp.note) : null;
+    const bi = (D.bufferIgnoreOf ? D.bufferIgnoreOf(wp.note) : null) || HOOK.skillBufferIgnore(A, kind);
     const skillOn = !!HOOK.weaponSkillOn(A);    // 무장 원문의 「スキル発動中」 — 무장 성능 변화 스킬이 켜졌는가
     const biOn = !!bi && (bi.when === 'always' || (bi.when === 'charged' && charged)
       || (bi.when === 'down' && dirRaw === '下格') || (bi.when === 'skill' && skillOn));
@@ -579,7 +580,7 @@
     }
 
     /* 경직까지 몇 발 — 누적치 임계 ÷ 히트당 누적치. 감소 스킬 적용은 앱이 한다. */
-    const stg = HOOK.stagger(B, wp);
+    const stg = HOOK.stagger(B, wp, A);
 
     return { wp, mode, charged, power, corr, att, etcA, etcTxt, dirTxt, partPct, skPcts, factor, cuts,
       hit, hitPre, hc, perHit, n, fixed, per, perHp, eff, hp, shots, air, shield, barrier, stg, bands, bandWhy, step, toHp, fa,

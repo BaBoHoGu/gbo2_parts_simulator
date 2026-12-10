@@ -235,7 +235,7 @@
     // 한 스킬에 단계별로 여러 값이 있을 수 있다(예: 헤비어택改 動作開始 35% / 判定発生 70%).
     // 상시 가정하는 값이 아니므로, 감소가 가장 약한(값이 큰) 쪽을 보수적으로 쓴다.
     // 「%?かつ」 처럼 % 뒤 물음표(원본 OCR 잡음)도 허용해 누적치 배수를 놓치지 않는다.
-    const mults = [...blob.matchAll(/よろけ値を\s*(\d+)\s*[%％]?[?？\s]*かつ小数点以下切り捨て/g)].map(m => Number(m[1]));
+    const multsAll = t => [...t.matchAll(/よろけ値を\s*(\d+)\s*[%％]?[?？\s]*かつ小数点以下切り捨て/g)].map(m => Number(m[1]));
     const tm = blob.match(/蓄積よろけまでの値が\s*(\d+)\s*%/);
     // 피해 경감(被ダメージ －N%) — 속성별. 내구 지표 상승·격파 계산에 쓴다.
     // 표기 변형 허용: 実弾属性/実弾射撃/実弾攻撃 등. 「射撃」은 실탄+빔 공통(shoot).
@@ -250,6 +250,7 @@
        병과를 박아 다시 적는다. eff 문장은 병과 없이 읽혀 **아무에게나 −30%** 가 한 번 더 걸렸다(강습에게도 −30%, 범용에게는 −51%).
        유리 카테고리는 이 기체 병과에 달려 여기서는 모른다 — 병과가 박힌 desc 줄만 쓰고 eff 문장은 뺀다(2026-12-09 업데이트 점검). */
     const ADV_CAT_CUT = /有利カテゴリー?の敵機から受けるダメージ/;
+    const CUT_SCOPE = { 実弾: 'solid', ビーム: 'beam', 格闘: 'melee', 射撃: 'shoot' };
     const catCuts = [];
     /* HP 문턱으로 발동하는 스킬 안의 「格闘攻撃中は被ダメージ －50%を追加計算」 · 「格闘攻撃中、射撃属性被ダメージ －80%」 —
        격투 공격 중에만 걸리는 몫이다. 이 낱말 때문에 스킬 전체가 「격투중」 으로 읽혀 HP 로 켜지지 않았다
@@ -257,7 +258,25 @@
     const HP_ACT = /機体HP(?:が)?\s*\d+\s*[%％]\s*以下\s*(?:に?なった際|で発動)/;
     const hpAct = HP_ACT.test(blob);
     const meleeOnlyCuts = [];
-    let cblob = blob.split(' / ').filter(seg => {
+    /* 병과가 **머리줄**에 있고 수치는 그 아래 「・」 줄에 있는 꼴 — 「汎用カテゴリからの攻撃被弾時 / ・被ダメージ －30% /
+       ・受けた攻撃のよろけ値を 70%…」(베르가 기로스 무장 강화형, 2026-12-10). 한 줄씩 보면 병과가 안 보여
+       피해도 경직치도 **상대 가리지 않고** 걸렸다. 「・」 줄이 이어지는 동안 그 병과를 물려준다. */
+    const CAT_HEAD = /^((?:汎用|強襲|支援)(?:・(?:汎用|強襲|支援))*)カテゴリー?からの(?:攻撃)?(?:を)?(?:被弾時|受けた(?:時|際|場合))/;
+    let headCat = null;
+    const catMults = [];
+    let cblob = blob.split(' / ').filter(raw => {
+      const seg = raw.trim();
+      const hd = seg.match(CAT_HEAD);
+      if (hd) { headCat = hd[1].split('・'); return false; }
+      if (headCat && seg) {
+        if (!/^・/.test(seg)) headCat = null;
+        else {
+          const dm = seg.match(/(実弾|ビーム|格闘|射撃)?(?:属性)?被ダメージ(?:は)?\s*[－-]\s*(\d+)\s*[%％]/);
+          if (dm) { catCuts.push({ scope: CUT_SCOPE[dm[1]] || 'all', pct: Number(dm[2]), foeCat: headCat }); return false; }
+          const ym = multsAll(seg);
+          if (ym.length) { catMults.push({ mult: Math.max(...ym) / 100, foeCat: headCat }); return false; }
+        }
+      }
       if (ADV_CAT_CUT.test(seg)) return false;
       if (hpAct && /格闘(?:攻撃|連撃)中/.test(seg)) {
         const mm = seg.match(/被ダメージ(?:は)?\s*[－-]\s*(\d+)\s*[%％]/);
@@ -269,9 +288,10 @@
       }
       const m = seg.match(CAT_CUT);
       if (!m) return true;
-      catCuts.push({ scope: { 実弾: 'solid', ビーム: 'beam', 格闘: 'melee', 射撃: 'shoot' }[m[2]] || 'all', pct: Number(m[3]), foeCat: m[1].split('・') });
+      catCuts.push({ scope: CUT_SCOPE[m[2]] || 'all', pct: Number(m[3]), foeCat: m[1].split('・') });
       return false;
     }).join(' / ');
+    const mults = multsAll(cblob);   // 병과 머리줄 아래 것은 위에서 catMults 로 뗐다
     const cut = (re, scope) => { const m = cblob.match(re); if (m) cuts.push({ scope, pct: Number(m[1]) }); };
     cut(/実弾(?:属性|射撃|攻撃)*被ダメージ\s*[－-]\s*(\d+)\s*[%％]/, 'solid');
     cut(/ビーム(?:属性|射撃|攻撃)*被ダメージ\s*[－-]\s*(\d+)\s*[%％]/, 'beam');
@@ -335,7 +355,7 @@
     }
     // 누적치 감소·임계 또는 피해 경감 중 하나라도 있으면 방어 스킬로 본다.
     // (「リアクションを軽減」만 있는 기본 마뉴버아머처럼 수치 없는 것은 제외.)
-    if (!mults.length && !tm && !cuts.length) return null;
+    if (!mults.length && !tm && !cuts.length && !catMults.length) return null;
     const mult = mults.length ? Math.max(...mults) / 100 : 1;
     let cond = staggerCond(blob);
     /* 「機体HPが 50%以下 になった際に発動」 인데 본문의 「格闘攻撃中」(리액션 경감 문구 · 위에서 뗀 추가 몫) 때문에 격투중으로 읽힌 것 —
@@ -352,7 +372,7 @@
     /* HP 와 **다른 조건이 함께** 붙은 것 — 램 어택 「HP50%以下かつ高速移動を約1秒使用後」 · 레이즈 카운터
        「HPが 50% 以下でカウンターが成立した場合」. HP 만 보고 켜면 그 동작 없이도 걸린 것이 된다 → 손으로 켠다. */
     if (hpGate && C.HP_AND_RE.test(blob)) hpGate = { ...hpGate, andCond: true };
-    return { mult, threshold: tm ? Number(tm[1]) : null, cuts, cond, extra, hpGate };
+    return { mult, catMult: catMults[0] || null, threshold: tm ? Number(tm[1]) : null, cuts, cond, extra, hpGate };
   }
 
   const isAltSkillMode = mo => !!(mo && mo.mode && mo.mode !== '通常時');
@@ -436,7 +456,7 @@
       if (p.cond === '지원포격') continue;
       const from = msLvFrom(sk.msLv);
       const prev = byName.get(sk.name);
-      if (!prev || from > prev.from) byName.set(sk.name, { name: sk.name, ko: skTr(sk.name), mult: p.mult, threshold: p.threshold, cuts: p.cuts, cond: p.cond, hpGate: p.hpGate, from });
+      if (!prev || from > prev.from) byName.set(sk.name, { name: sk.name, ko: skTr(sk.name), mult: p.mult, catMult: p.catMult, threshold: p.threshold, cuts: p.cuts, cond: p.cond, hpGate: p.hpGate, from });
       // 조건부 추가 경감(예: A·아머 DE — NT-D/각성 중 빔 −30%)은 기본 경감과 발동 조건이 달라
       // 별도 항목으로 넣는다. 사용자가 상황에 맞는 것만 체크한다.
       if (p.extra) {
@@ -530,7 +550,8 @@
     const g = hp != null ? C.hpAutoGate(s.hpGate) : null;
     return g ? !!C.hpGateOn(g, hp) : on.has(s.name);
   }
-  function activeStaggerMods(ms, lv, sel, form, hpPct) {
+  /* foeCat 은 때린 쪽 병과 — 대결만 안다. 병과가 붙은 배수(catMult)는 그 병과일 때만 곱하고, 모르면 안 곱한다. */
+  function activeStaggerMods(ms, lv, sel, form, hpPct, foeCat) {
     const on = sel || state.staggerOn;
     // 파츠 화면(sel 없음)은 state.hp 로 HP 조건 스킬을 켠다. 대결은 sel 에 이미 HP 로 고른 것을 넘긴다
     const hp = hpPct != null ? hpPct : (sel ? null : state.hp);
@@ -541,6 +562,7 @@
       // 끌 수 있게 두면 안 켠 채로 낮은 수치를 읽고 그것이 맞는 줄 안다.
       if (!defSkillOn(s, on, hp)) continue;
       if (s.mult < 1) { mult *= s.mult; mults.push(s.mult); }   // 감소 배수
+      if (s.catMult && foeCat && s.catMult.foeCat.includes(foeCat)) { mult *= s.catMult.mult; mults.push(s.catMult.mult); }
       if (s.threshold != null) threshold = Math.max(threshold, s.threshold);
       cuts.push(...s.cuts.map(c => ({ ...c, from: s.name })));   // 어느 스킬 몫인지 남긴다(완충재 강화 판정용)
     }
@@ -923,7 +945,8 @@
       const plain = s.cuts.filter(c => !c.foeCat), byCat = s.cuts.filter(c => c.foeCat);
       if (plain.length) tags.push(`피해 -${Math.max(...plain.map(c => c.pct))}%`);
       for (const c of byCat) tags.push(`${c.foeCat.map(a => T.attrName(a)).join('·')} 상대 피해 -${c.pct}%`);
-      if (byCat.length) lab.title += '\n상대 병과가 붙은 경감은 대결에서만 셉니다';
+      if (s.catMult) tags.push(`${s.catMult.foeCat.map(a => T.attrName(a)).join('·')} 상대 누적 ×${+s.catMult.mult.toFixed(3)}`);
+      if (byCat.length || s.catMult) lab.title += '\n상대 병과가 붙은 경감은 대결에서만 셉니다';
       lab.append(box, el('span', 'stg-nm', s.ko),
         el('span', 'stg-tag', tags.join(' · ')),
         el('span', 'stg-cond', gate ? hpGateTxt(gate) + '에서 자동' : s.cond));

@@ -225,6 +225,19 @@
     }
     return [...out];
   }
+  /** 「射撃兵装に攻撃対象の特殊緩衝材系スキル無視効果付与」 — 무장 비고가 아니라 **스킬**이 주는 완충재 무시
+   *  (베르가 기로스 무장 강화형, 2026-12-10). 켜는 동안 사격 무장 전부에 걸린다. */
+  const SKILL_BUF_IGNORE_RE = /射撃兵装に攻撃対象の(特殊)?緩衝材系スキル無視/;
+  function bufferIgnoreSkills(side) {
+    const out = [];
+    for (const mo of skillModesFor(msSkillsData[baseName(side.ms.MS名)] || [], side.form || 'normal')) {
+      for (const k of mo.skills || []) {
+        const m = SKILL_BUF_IGNORE_RE.exec((k.desc || '') + ' / ' + (k.eff || ''));
+        if (m && !out.some(o => o.name === k.name)) out.push({ name: k.name, special: !!m[1] });
+      }
+    }
+    return out;
+  }
   /** 대결 한쪽에서 그 「무장 성능 변화」 스킬이 켜졌는가 — 칩으로 켰거나, 트랜잠처럼 모드 단추(〜発動中)로 켰거나. */
   function weaponSkillOn(side) {
     const names = weaponSkillNames(side && side.ms);
@@ -381,6 +394,12 @@
       wikiPending: ms => (wikiPending(ms) ? WIKI_PENDING_TXT : null),
       /** 「4분 경과」 체크 — 한 판의 시간이라 대결 양쪽에 같이 건다 */
       lateMode: () => !!state.lateMode,
+      /** 켠 스킬이 사격 무장에 「(특수)완충재 무시」 를 주는가 — null 이거나 damage.bufferIgnoreOf 와 같은 꼴. */
+      skillBufferIgnore: (side, kind) => {
+        if (kind === 'melee' || !side.ms) return null;
+        for (const k of bufferIgnoreSkills(side)) if (side.buffs.has(k.name)) return { special: k.special, when: 'always', text: skTr(k.name) };
+        return null;
+      },
       /** 상대 내성만 깎는 스킬(명경지수 · 롱 레인지 어댑터 …) — 스탯 축이 없어 칩 목록에서 빠졌다.
           어느 무장에 걸리는지 원문으로 정해지는 것만 돌려준다(태클·카운터 전용은 안 준다). */
       foeArmorSkills: side => {
@@ -395,6 +414,9 @@
               tag: f.list.map(x => '적 내' + ({ solid: '실탄', beam: '빔', melee: '격투' })[x.ax] + ' −' + x.pct + '%').join(' · ') });
           }
         }
+        // 「射撃兵装に…緩衝材系スキル無視効果付与」 도 스탯 축이 없어 칩 목록에서 빠진다 — 같은 자리에 칩으로 낸다
+        for (const k of bufferIgnoreSkills(side)) if (!out.some(o => o.name === k.name))
+          out.push({ name: k.name, ko: skTr(k.name), tag: k.special ? '사격 · 상대 특수 완충재 무시' : '사격 · 상대 완충재 무시' });
         return out;
       },
       foeArmorCut: (side, wp, charged) => {
@@ -406,9 +428,10 @@
       },
       /** 무장이 일으키는 반응 — 두 화면이 같은 말을 하게 앱이 정한다. */
       react: wp => reactOf(wp.w),
-      stagger: (side, wp) => {
+      stagger: (side, wp, atk) => {
         const st = parseStagger(wp.w);
-        const mods = activeStaggerMods(side.ms, msLevel(side.ms), side.defs, side.form || 'normal');
+        const mods = activeStaggerMods(side.ms, msLevel(side.ms), side.defs, side.form || 'normal', null,
+          atk && atk.ms && atk.ms['属性']);   // 때린 쪽 병과 — 「汎用カテゴリからの攻撃被弾時」 경직치 배수
         return staggerBox(st, mods);
       },
       /* 「이 무장 N발 버티기 → 자동 구성 목표로」.

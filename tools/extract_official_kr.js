@@ -94,7 +94,7 @@ const okName = s => s && s.length <= 34 && /[가-힣A-Za-z]/.test(s) && !NOT_NAM
   const ms = rd('data', 'msData.json');
   const partsByCat = rd('data', 'parts.json');
 
-  const norm = s => String(s).replace(/[\s·・]/g, '').replace(/[［【]/g, '[').replace(/[］】]/g, ']').toLowerCase();
+  const norm = s => String(s).replace(/×/g, 'x').replace(/[\s·・]/g, '').replace(/[［【]/g, '[').replace(/[］】]/g, ']').toLowerCase();
   const stems = [...new Set(ms.map(m => String(m['MS名']).replace(/_LV\d+$/, '')))];
   const msSet = new Set(stems.map(j => norm(I[j] || auto[j] || j)));
   const partSet = new Set();

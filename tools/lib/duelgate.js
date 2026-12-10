@@ -101,7 +101,8 @@ async function measure(pg, o) {
     if (q.hp != null) B.hp = q.hp;
     if (q.meHp != null) A.hp = q.meHp;
     const on = (side, n, set) => (Duel.skillOn ? Duel.skillOn(side, n) : set.add(n));
-    for (const n of (q.defs || [])) on(B, n, B.defs);
+    // 공격 칩에도 있는 이름이면 skillOn 은 공격 칩만 켠다(베르가 강화형) — 방어를 켜라고 했으니 방어 칩도 켠다
+    for (const n of (q.defs || [])) { on(B, n, B.defs); B.defs.add(n); }
     for (const n of (q.buffs || [])) on(A, n, A.buffs);
     Duel.use({});                      // 다시 그린다 (renderAll 은 밖으로 안 나와 있다)
     await w(500);

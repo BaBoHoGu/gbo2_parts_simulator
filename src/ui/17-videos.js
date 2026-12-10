@@ -150,6 +150,10 @@
   const FOE_ARMOR_KO = { '実弾': '내실탄', 'ビーム': '내빔', '格闘': '내격투' };
   const FOE_ARMOR_RE = /(?:対象|敵機?)の?耐(実弾|ビーム|格闘)補正を\s*(\d+)\s*[%％]\s*減/g;
 
+  /* 「・各耐性 20％減 でダメージ計算する」(팬텀 건담 강제 2단계 방열 모드) — 세 속성을 한 번에 적은 꼴.
+     설명문이 「敵機にダメージを与えた際にすべての装甲補正値を一部無効化」 라 어느 무장이든 걸린다(2026-12-11). */
+  const FOE_ARMOR_ALL_RE = /各耐性(?:補正)?を?\s*(\d+)\s*[%％]\s*減\s*でダメージ計算/;
+
   const FOE_ARMOR_AX = { '実弾': 'solid', 'ビーム': 'beam', '格闘': 'melee' };
 
   /* **어느 무장에 걸리는가** — 이것을 못 정하면 넣으면 안 된다.
@@ -194,6 +198,12 @@
       const bullet = /^[・･]/.test(part);
       const own = foeArmorScopeOf(part);
       if (!bullet) carried = own;                  // 머리줄이 범위를 새로 정한다
+      const all = part.match(FOE_ARMOR_ALL_RE);
+      if (all) {
+        for (const k of Object.keys(FOE_ARMOR_KO)) hit.set(k, Number(all[1]));
+        if (!decided) { decided = true; scope = Object.values(FOE_ARMOR_AX); }
+        continue;
+      }
       const found = [...part.matchAll(FOE_ARMOR_RE)];
       if (!found.length) continue;
       for (const m of found) hit.set(m[1], Number(m[2]));

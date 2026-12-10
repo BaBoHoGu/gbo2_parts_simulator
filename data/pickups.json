@@ -1,6 +1,24 @@
 {
- "pickupsUpdated": "2026-12-09",
+ "pickupsUpdated": "2026-12-11",
  "pickups": [
+  {
+   "name": "베르가 기로스 무장 강화형",
+   "consoleStart": "2026-12-10",
+   "consoleEnd": "2026-12-17",
+   "start": "2027-02-11",
+   "end": "2027-02-18",
+   "tokens": 120,
+   "url": "https://bo2.ggame.jp/kr/info/?p=204654"
+  },
+  {
+   "name": "겨울 축제 캠페인 ③ 【제2탄】 [★★★] 최대 7배",
+   "consoleStart": "2026-12-10",
+   "consoleEnd": "2026-12-17",
+   "start": "2027-02-11",
+   "end": "2027-02-18",
+   "tokens": null,
+   "url": "https://bo2.ggame.jp/kr/info/?p=204641"
+  },
   {
    "name": "마히로",
    "consoleStart": "2026-12-03",
@@ -135,28 +153,24 @@
    "end": "2026-12-31",
    "tokens": null,
    "url": "https://bo2.ggame.jp/kr/info/?p=198978"
-  },
+  }
+ ],
+ "steamUpdated": "2026-12-11",
+ "steamNews": [
   {
    "name": "캐논 건담",
-   "consoleStart": "2026-10-08",
-   "consoleEnd": "2026-10-15",
    "start": "2026-12-10",
    "end": "2026-12-17",
    "tokens": 120,
-   "url": "https://bo2.ggame.jp/kr/info/?p=198628"
+   "url": "https://store.steampowered.com/news/app/1367080/view/713420470262694083?l=koreana"
   },
   {
    "name": "【복각】 유니콘 건담[각성]",
-   "consoleStart": "2026-10-08",
-   "consoleEnd": "2026-10-15",
    "start": "2026-12-10",
    "end": "2026-12-17",
    "tokens": 285,
-   "url": "https://bo2.ggame.jp/kr/info/?p=198652"
-  }
- ],
- "steamUpdated": "2026-12-09",
- "steamNews": [
+   "url": "https://store.steampowered.com/news/app/1367080/view/713420470262694083?l=koreana"
+  },
   {
    "name": "걍 개량형",
    "start": "2026-12-03",
