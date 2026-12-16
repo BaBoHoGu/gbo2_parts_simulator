@@ -1,5 +1,5 @@
 {
- "pickupsUpdated": "2026-12-11",
+ "pickupsUpdated": "2026-12-16",
  "pickups": [
   {
    "name": "베르가 기로스 무장 강화형",
@@ -155,7 +155,7 @@
    "url": "https://bo2.ggame.jp/kr/info/?p=198978"
   }
  ],
- "steamUpdated": "2026-12-11",
+ "steamUpdated": "2026-12-16",
  "steamNews": [
   {
    "name": "캐논 건담",
@@ -198,13 +198,6 @@
    "end": "2026-11-26",
    "tokens": null,
    "url": "https://store.steampowered.com/news/app/1367080/view/714544468141801859?l=koreana"
-  },
-  {
-   "name": "골드 스모",
-   "start": "2026-11-12",
-   "end": "2026-11-19",
-   "tokens": 120,
-   "url": "https://store.steampowered.com/news/app/1367080/view/713417933269762337?l=koreana"
   }
  ]
 }
