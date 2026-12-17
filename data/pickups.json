@@ -1,6 +1,24 @@
 {
- "pickupsUpdated": "2026-12-16",
+ "pickupsUpdated": "2026-12-17",
  "pickups": [
+  {
+   "name": "겨울 축제 캠페인 ③ 【제3탄】 F90[NG 타입]",
+   "consoleStart": "2026-12-17",
+   "consoleEnd": "2026-12-24",
+   "start": "2027-02-18",
+   "end": "2027-02-25",
+   "tokens": 195,
+   "url": "https://bo2.ggame.jp/kr/info/?p=204886"
+  },
+  {
+   "name": "겨울 축제 캠페인 ③ 【제2탄】 [★★★] 최대 7배",
+   "consoleStart": "2026-12-17",
+   "consoleEnd": "2026-12-24",
+   "start": "2027-02-18",
+   "end": "2027-02-25",
+   "tokens": null,
+   "url": "https://bo2.ggame.jp/kr/info/?p=205319"
+  },
   {
    "name": "베르가 기로스 무장 강화형",
    "consoleStart": "2026-12-10",
@@ -137,15 +155,6 @@
    "url": "https://bo2.ggame.jp/kr/info/?p=199726"
   },
   {
-   "name": "밴디트",
-   "consoleStart": "2026-10-15",
-   "consoleEnd": "2026-10-22",
-   "start": "2026-12-17",
-   "end": "2026-12-24",
-   "tokens": 120,
-   "url": "https://bo2.ggame.jp/kr/info/?p=198964"
-  },
-  {
    "name": "【배틀 오퍼레이션 가을 축제】 MS",
    "consoleStart": "2026-10-15",
    "consoleEnd": "2026-10-29",
@@ -155,8 +164,22 @@
    "url": "https://bo2.ggame.jp/kr/info/?p=198978"
   }
  ],
- "steamUpdated": "2026-12-16",
+ "steamUpdated": "2026-12-17",
  "steamNews": [
+  {
+   "name": "밴디트",
+   "start": "2026-12-17",
+   "end": "2026-12-24",
+   "tokens": 120,
+   "url": "https://store.steampowered.com/news/app/1367080/view/234913738898014288?l=koreana"
+  },
+  {
+   "name": "MS",
+   "start": "2026-12-17",
+   "end": "2026-12-31",
+   "tokens": null,
+   "url": "https://store.steampowered.com/news/app/1367080/view/234913738898014288?l=koreana"
+  },
   {
    "name": "캐논 건담",
    "start": "2026-12-10",
