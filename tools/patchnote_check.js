@@ -1081,12 +1081,21 @@ if (!fs.existsSync(DATA)) {
        나가면 조상이 display:none 이라 **기체 선택 화면에서 정보 칸이 영영 안 열린다.**
        실측으로 그랬다: 「‹ 돌아가기」 뒤 ⓘ 를 눌러도 폭 0 — 앱을 새로 켜야 살아났다.
        화면을 눈으로 확인하는 자가 아니면 못 잡는 종류다. */
+    /* 최근 날짜가 「조정」만 있는 날이면 추가 기체 카드가 없다(2026-12-24) — 그때는 추가가 있는 날짜로 옮겨 잰다. */
+    await pg.evaluate(() => { window.__addedCard = async () => {
+      const Q = () => document.querySelector('#pnAdded .pn-card.pick');
+      if (Q()) return Q();
+      const d = [...document.querySelectorAll('#pnRail .pn-date')].find(e => /추가 [1-9]/.test(e.textContent));
+      if (!d) return null;
+      d.click(); await new Promise(r => setTimeout(r, 650));
+      return Q();
+    }; });
     const home = await pg.evaluate(async () => {
       const w = x => new Promise(r => setTimeout(r, x));
       const P = () => document.querySelector('#selInfo').parentNode.id;
       const 집 = P();                                  // 떠나기 전 제자리
       document.querySelector('#patchBtn').click(); await w(900);
-      const card = document.querySelector('#pnAdded .pn-card.pick');
+      const card = await __addedCard();
       if (!card) return { err: '추가 기체 카드(.pick) 없음' };
       card.click(); await w(600);
       const 열림 = { 부모: P(), pnInfo: document.body.classList.contains('pn-info'),
@@ -1117,7 +1126,7 @@ if (!fs.existsSync(DATA)) {
       if (document.body.classList.contains('info-open'))
         { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await w(500); }
       document.querySelector('#patchBtn').click(); await w(900);
-      const c = document.querySelector('#pnAdded .pn-card.pick');
+      const c = await __addedCard();
       if (!c) return { err: '추가 기체 카드 없음' };
       c.click(); await w(600);
       document.querySelector('#patchBtn').click(); await w(800);   // 다시 누른다
@@ -1142,7 +1151,7 @@ if (!fs.existsSync(DATA)) {
       const 후 = V();
       /* 정보 칸이 열려 있으면 Esc 는 **그것부터** 닫고 화면엔 남아야 한다 */
       document.querySelector('#patchBtn').click(); await w(900);
-      const c = document.querySelector('#pnAdded .pn-card.pick');
+      const c = await __addedCard();
       if (c) { c.click(); await w(600); }
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await w(700);
       const 정보닫힘 = { view: V(), infoOpen: document.body.classList.contains('info-open'),
@@ -1162,6 +1171,11 @@ if (!fs.existsSync(DATA)) {
       if (document.body.classList.contains('info-open'))
         { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await w(500); }
       if (!document.body.classList.contains('view-patch')) { document.querySelector('#patchBtn').click(); await w(900); }
+      // 앞 검사가 추가만 있는 날로 옮겼을 수 있다 — 조정이 있는 날에서 잰다
+      if (!document.querySelector('#pnAdjusted .pn-card')) {
+        const d = [...document.querySelectorAll('#pnRail .pn-date')].find(e => /조정 [1-9]/.test(e.textContent));
+        if (d) { d.click(); await w(650); }
+      }
       const cards = [...document.querySelectorAll('#pnAdjusted .pn-card')];
       const withIb = cards.filter(c => c.querySelector('.pn-ib')).length;
       const b = cards.map(c => c.querySelector('.pn-ib')).find(Boolean);
