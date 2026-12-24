@@ -4,7 +4,7 @@
  "patches": [
   {
    "date": "2026-12-24",
-   "ver": "0216.23",
+   "ver": "0216.2311",
    "articles": [
     {
      "id": "205604",
@@ -31,6 +31,18 @@
           "・공격 시 반동 조정",
           "・ASL(자동 조준 보정) 범위 조정",
           "・재장전 조정"
+         ],
+         "fill": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+           "from": "15.0",
+           "to": "27.75"
+          }
          ]
         },
         {
@@ -38,6 +50,12 @@
          "weapon": "신형 셸프 노즐 제어 기구",
          "changes": [
           "・고속 이동 중 어택 자세로 이행하는 데 걸리는 시간 조정"
+         ],
+         "fill": [
+          {
+           "from": "약 1초",
+           "to": "약 1.1초"
+          }
          ]
         }
        ]
@@ -83,7 +101,85 @@
        }
       ]
      },
-     "wiki": null,
+     "wiki": [
+      {
+       "depth": 0,
+       "text": "機体スキル「新型S・ノズル制御機構?」",
+       "buff": null,
+       "ko": "기체 스킬 「신형 셸프 노즐 제어 기구?」",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "アタック体勢に移行までの時間延長",
+       "buff": false,
+       "ko": "어택 자세로 이행하기까지의 시간 연장",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "約1秒 → 約1.1秒",
+       "buff": false,
+       "ko": "약 1초 → 약 1.1초",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "S・L付属ヘビー・マシンガン",
+       "buff": null,
+       "ko": "S·L 부속 헤비 머신건",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "射撃時の反動増加",
+       "buff": false,
+       "ko": "사격 시 반동 증가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "ASL(自動照準補正)の範囲縮小",
+       "buff": false,
+       "ko": "ASL(자동 조준 보정) 범위 축소",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "S・L付属ヘビー・マシンガン［リミッター解除］",
+       "buff": null,
+       "ko": "S·L 부속 헤비 머신건[리미터 해제]",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "リロード時間増加",
+       "buff": false,
+       "ko": "재장전 증가",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "15秒 → 27.75秒",
+       "buff": false,
+       "ko": "15초 → 27.75초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "射撃時の反動増加",
+       "buff": false,
+       "ko": "사격 시 반동 증가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "ASL(自動照準補正)の範囲縮小",
+       "buff": false,
+       "ko": "ASL(자동 조준 보정) 범위 축소",
+       "left": false
+      }
+     ],
      "ja": {
       "name": "ベルガ・バルス",
       "sections": [
@@ -153,21 +249,7 @@
         }
        ]
       }
-     },
-     "miss": [
-      {
-       "s": 0,
-       "r": 0,
-       "l": 6,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 1,
-       "l": 0,
-       "why": "wait"
-      }
-     ]
+     }
     },
     {
      "ko": "톨기스Ⅲ",
@@ -1999,6 +2081,112 @@
           "・LV3 기체의 스킬 「대미지 컨트롤 LV1」→「LV2」로 상승(더불어 상위 LV도 상승)",
           "・LV4 기체의 스킬 「매뉴버 아머 LV2」→「LV3」으로 상승",
           "・LV4 기체의 스킬 「강제 분사 장치 LV1」→「LV3」으로 상승"
+         ],
+         "fill": [
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "12000",
+             "to": "16000"
+            },
+            {
+             "lv": "LV2",
+             "from": "13000",
+             "to": "18000"
+            },
+            {
+             "lv": "LV3",
+             "from": "15000",
+             "to": "20000"
+            },
+            {
+             "lv": "LV4",
+             "from": "17000",
+             "to": "22000"
+            }
+           ]
+          },
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "12",
+             "to": "13"
+            },
+            {
+             "lv": "LV2",
+             "from": "14",
+             "to": "15"
+            },
+            {
+             "lv": "LV3",
+             "from": "16",
+             "to": "17"
+            },
+            {
+             "lv": "LV4",
+             "from": "18",
+             "to": "19"
+            }
+           ]
+          },
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "9",
+             "to": "10"
+            },
+            {
+             "lv": "LV2",
+             "from": "10",
+             "to": "12"
+            },
+            {
+             "lv": "LV3",
+             "from": "11",
+             "to": "14"
+            },
+            {
+             "lv": "LV4",
+             "from": "12",
+             "to": "16"
+            }
+           ]
+          },
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "7",
+             "to": "8"
+            },
+            {
+             "lv": "LV2",
+             "from": "9",
+             "to": "10"
+            },
+            {
+             "lv": "LV3",
+             "from": "9",
+             "to": "12"
+            },
+            {
+             "lv": "LV4",
+             "from": "10",
+             "to": "14"
+            }
+           ]
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
          ]
         },
         {
@@ -2007,6 +2195,16 @@
          "changes": [
           "・하격투 보정 상승",
           "・연격 보정 상승"
+         ],
+         "fill": [
+          {
+           "from": "150%",
+           "to": "165%"
+          },
+          {
+           "from": "2연격 80% · 3연격 64%",
+           "to": "2연격 102% · 3연격 104%"
+          }
          ]
         },
         {
@@ -2015,6 +2213,36 @@
          "changes": [
           "・위력 「100」→「110」으로 상승(더불어 상위 LV도 상승)",
           "・비틀거림 축적치 상승"
+         ],
+         "fill": [
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "100",
+             "to": "110"
+            },
+            {
+             "lv": "LV2",
+             "from": "105",
+             "to": "120"
+            },
+            {
+             "lv": "LV3",
+             "from": "115",
+             "to": "130"
+            },
+            {
+             "lv": "LV4",
+             "from": "125",
+             "to": "140"
+            }
+           ]
+          },
+          {
+           "from": "3% x2",
+           "to": "4% x2"
+          }
          ]
         }
        ]
@@ -2121,7 +2349,239 @@
        }
       ]
      },
-     "wiki": null,
+     "wiki": [
+      {
+       "depth": 0,
+       "text": "機体HP上昇",
+       "buff": true,
+       "ko": "기체 HP 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：12000 → 16000 Lv2：13000 → 18000 Lv3：15000 → 20000 Lv4：17000 → 22000",
+       "buff": true,
+       "ko": "Lv1：12000 → 16000 Lv2：13000 → 18000 Lv3：15000 → 20000 Lv4：17000 → 22000"
+      },
+      {
+       "depth": 0,
+       "text": "近距離パーツスロット増加",
+       "buff": true,
+       "ko": "근거리 파츠 슬롯 증가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：12 → 13 Lv2：14 → 15 Lv3：16 → 17 Lv4：18 → 19",
+       "buff": true,
+       "ko": "Lv1：12 → 13 Lv2：14 → 15 Lv3：16 → 17 Lv4：18 → 19"
+      },
+      {
+       "depth": 0,
+       "text": "中距離パーツスロット増加",
+       "buff": true,
+       "ko": "중거리 파츠 슬롯 증가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：9 → 10 Lv2：10 → 12 Lv3：11 → 14 Lv4：12 → 16",
+       "buff": true,
+       "ko": "Lv1：9 → 10 Lv2：10 → 12 Lv3：11 → 14 Lv4：12 → 16"
+      },
+      {
+       "depth": 0,
+       "text": "遠距離パーツスロット増加",
+       "buff": true,
+       "ko": "원거리 파츠 슬롯 증가",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：7 → 8 Lv2：9 → 10 Lv3：9 → 12 Lv4：10 → 14",
+       "buff": true,
+       "ko": "Lv1：7 → 8 Lv2：9 → 10 Lv3：9 → 12 Lv4：10 → 14"
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「強制噴射装置」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「강제 분사 장치」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV4機体：LV1 → LV3 ※LV1-3機体は調整無し",
+       "buff": true,
+       "ko": "LV4기체：LV1 → LV3 ※LV1-3기체는 조정 없음",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「格闘連撃制御」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「격투 연격 제어」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-4機体：LV2 → LV3",
+       "buff": true,
+       "ko": "LV1-4기체：LV2 → LV3",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「マニューバーアーマー」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「매뉴버 아머」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV4機体：LV2 → LV3 ※LV1-3機体は調整無し",
+       "buff": true,
+       "ko": "LV4기체：LV2 → LV3 ※LV1-3기체는 조정 없음",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「ダメージコントロール」付与＆LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「대미지 컨트롤」 부여 & LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-2機体：無し → LV1 LV3機体：LV1 → LV2 LV4機体：LV1 → LV3",
+       "buff": true,
+       "ko": "LV1-2기체：없음 → LV1 LV3기체：LV1 → LV2 LV4기체：LV1 → LV3",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「強制噴射装置」付与",
+       "buff": true,
+       "ko": "기체 스킬「강제 분사 장치」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-2機体：無し → LV1 LV3-4機体：無し → LV2",
+       "buff": true,
+       "ko": "LV1-2기체：없음 → LV1 LV3-4기체：없음 → LV2",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「爆発反応装甲」付与",
+       "buff": true,
+       "ko": "기체 스킬「폭발 반응 장갑」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-4機体：無し → LV1",
+       "buff": true,
+       "ko": "LV1-4기체：없음 → LV1",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「シールド破損姿勢制御」付与",
+       "buff": true,
+       "ko": "기체 스킬「실드 파손 자세 제어」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-4機体：無し → LV1",
+       "buff": true,
+       "ko": "LV1-4기체：없음 → LV1",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「停止射撃姿勢制御」付与",
+       "buff": true,
+       "ko": "기체 스킬「정지 사격 자세 제어」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-4機体：無し → LV1",
+       "buff": true,
+       "ko": "LV1-4기체：없음 → LV1",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "アサルトアーマー用ヒート・ランス",
+       "buff": null,
+       "ko": "어설트 아마용 히트 랜스",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "連撃補正上昇",
+       "buff": true,
+       "ko": "연격 보정 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "2撃目：80% → 102% 3撃目：64% → 104% 4撃目：無し → 110%",
+       "buff": true,
+       "ko": "2연격：80% → 102% 3연격：64% → 104% 4연격：없음 → 110%",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "下格闘補正上昇",
+       "buff": true,
+       "ko": "하격투 보정 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "150% → 165%",
+       "buff": true,
+       "ko": "150% → 165%"
+      },
+      {
+       "depth": 0,
+       "text": "Gシールド内蔵ガトリング",
+       "buff": null,
+       "ko": "G 실드 내장 개틀링",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：100 → 110 Lv2：105 → 120 Lv3：115 → 130 Lv4：125 → 140",
+       "buff": true,
+       "ko": "Lv1：100 → 110 Lv2：105 → 120 Lv3：115 → 130 Lv4：125 → 140"
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "3% x2 → 4% x2",
+       "buff": true,
+       "ko": "3% x2 → 4% x2"
+      }
+     ],
      "ja": {
       "name": "ペイルライダー・デュラハン",
       "sections": [
@@ -2266,27 +2726,7 @@
         }
        ]
       }
-     },
-     "miss": [
-      {
-       "s": 0,
-       "r": 1,
-       "l": 0,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 1,
-       "l": 1,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 2,
-       "l": 1,
-       "why": "wait"
-      }
-     ]
+     }
     },
     {
      "ko": "짐[개더로드 부대 사양]",
@@ -2306,6 +2746,40 @@
           "・스킬 「추격 격투 보조 프로그램 LV1」 추가",
           "・스킬 「매뉴버 아머 LV1」→「LV3」으로 상승(더불어 상위 LV도 상승)",
           "・스킬 「어설트 부스터 LV1」→「LV2」로 상승(더불어 상위 LV도 상승)"
+         ],
+         "fill": [
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "13000",
+             "to": "15000"
+            },
+            {
+             "lv": "LV2",
+             "from": "15000",
+             "to": "17000"
+            }
+           ]
+          },
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "55",
+             "to": "60"
+            },
+            {
+             "lv": "LV2",
+             "from": "60",
+             "to": "65"
+            }
+           ]
+          },
+          null,
+          null,
+          null,
+          null
          ]
         },
         {
@@ -2314,6 +2788,23 @@
          "changes": [
           "・위력 「550」→「600」으로 상승(더불어 상위 LV도 상승)",
           "・히트율 「90%」→「85%」로 경감"
+         ],
+         "fill": [
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "550",
+             "to": "600"
+            },
+            {
+             "lv": "LV2",
+             "from": "575",
+             "to": "700"
+            }
+           ]
+          },
+          null
          ]
         },
         {
@@ -2322,6 +2813,26 @@
          "changes": [
           "・위력 「1750」→「1850」으로 상승(더불어 상위 LV도 상승)",
           "・무장 전환 시간 단축"
+         ],
+         "fill": [
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "1750",
+             "to": "1850"
+            },
+            {
+             "lv": "LV2",
+             "from": "1850",
+             "to": "2000"
+            }
+           ]
+          },
+          {
+           "from": "0.77",
+           "to": "0.5"
+          }
          ]
         },
         {
@@ -2331,6 +2842,27 @@
           "・위력 「90」→「100」으로 상승(더불어 상위 LV도 상승)",
           "・재장전 「12.0」→「9.0」으로 단축",
           "・비틀거림 축적치 상승"
+         ],
+         "fill": [
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "90",
+             "to": "100"
+            },
+            {
+             "lv": "LV2",
+             "from": "94",
+             "to": "110"
+            }
+           ]
+          },
+          null,
+          {
+           "from": "7%",
+           "to": "8%"
+          }
          ]
         },
         {
@@ -2341,6 +2873,28 @@
           "・히트율 「10%」→「9%」로 경감",
           "・오버 히트 「19.0」→「13.0」으로 단축",
           "・비틀거림 축적치 상승"
+         ],
+         "fill": [
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "300",
+             "to": "340"
+            },
+            {
+             "lv": "LV2",
+             "from": "315",
+             "to": "380"
+            }
+           ]
+          },
+          null,
+          null,
+          {
+           "from": "17% x6",
+           "to": "20% x6"
+          }
          ]
         },
         {
@@ -2348,6 +2902,22 @@
          "weapon": "[개더로드 부대]용 빔 사벨×2",
          "changes": [
           "・위력 「2000」→「2200」으로 상승(더불어 상위 LV도 상승)"
+         ],
+         "fill": [
+          {
+           "lv": [
+            {
+             "lv": "LV1",
+             "from": "2000",
+             "to": "2200"
+            },
+            {
+             "lv": "LV2",
+             "from": "2150",
+             "to": "2400"
+            }
+           ]
+          }
          ]
         }
        ]
@@ -2417,7 +2987,284 @@
        }
       ]
      },
-     "wiki": null,
+     "wiki": [
+      {
+       "depth": 0,
+       "text": "機体HP上昇",
+       "buff": true,
+       "ko": "기체 HP 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：13000 → 15000 Lv2：15000 → 17000",
+       "buff": true,
+       "ko": "Lv1：13000 → 15000 Lv2：15000 → 17000"
+      },
+      {
+       "depth": 0,
+       "text": "スラスター上昇",
+       "buff": true,
+       "ko": "슬러스터 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "Lv1：55 → 60 Lv2：60 → 65",
+       "buff": true,
+       "ko": "Lv1：55 → 60 Lv2：60 → 65"
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「アサルトブースター」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「어설트 부스터」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：LV1 → LV2 LV2機体：LV2 → LV3",
+       "buff": true,
+       "ko": "LV1기체：LV1 → LV2 LV2기체：LV2 → LV3",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「マニューバーアーマー」LV上昇",
+       "buff": true,
+       "ko": "기체 스킬「매뉴버 아머」LV 상승",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1機体：LV1 → LV3 LV2機体：LV2 → LV3",
+       "buff": true,
+       "ko": "LV1기체：LV1 → LV3 LV2기체：LV2 → LV3",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「廃熱効率適正化」付与",
+       "buff": true,
+       "ko": "기체 스킬「폐열 효율 적정화」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-2機体：無し → LV1",
+       "buff": true,
+       "ko": "LV1-2기체：없음 → LV1",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "機体スキル「追撃格闘補助プログラム」付与",
+       "buff": true,
+       "ko": "기체 스킬「추격 격투 보조 프로그램」 부여",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "LV1-2機体：無し → LV1",
+       "buff": true,
+       "ko": "LV1-2기체：없음 → LV1",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "ビーム・スプレーガンx2",
+       "buff": null,
+       "ko": "빔 스프레이 건 x2",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：550 → 600 Lv2：575 → 700",
+       "buff": true,
+       "ko": "Lv1：550 → 600 Lv2：575 → 700"
+      },
+      {
+       "depth": 1,
+       "text": "ヒート率軽減",
+       "buff": true,
+       "ko": "히트율 경감",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "90% → 85%",
+       "buff": true,
+       "ko": "90% → 85%"
+      },
+      {
+       "depth": 0,
+       "text": "［GR隊］用B・サーベル",
+       "buff": null,
+       "ko": "[GR 대]용 B 사벨",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：1750 → 1850 Lv2：1850 → 2000",
+       "buff": true,
+       "ko": "Lv1：1750 → 1850 Lv2：1850 → 2000"
+      },
+      {
+       "depth": 1,
+       "text": "切り替え時間短縮",
+       "buff": true,
+       "ko": "무장 전환 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "0.77秒 → 0.5秒",
+       "buff": true,
+       "ko": "0.77초 → 0.5초",
+       "left": false
+      },
+      {
+       "depth": 0,
+       "text": "［GR隊］用頭部バルカン",
+       "buff": null,
+       "ko": "[GR 대]용 머리 발칸",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：90 → 100 Lv2：94 → 110",
+       "buff": true,
+       "ko": "Lv1：90 → 100 Lv2：94 → 110"
+      },
+      {
+       "depth": 1,
+       "text": "リロード時間短縮",
+       "buff": true,
+       "ko": "재장전 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "12秒 → 9秒",
+       "buff": true,
+       "ko": "12초 → 9초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "7% → 8%",
+       "buff": true,
+       "ko": "7% → 8%"
+      },
+      {
+       "depth": 0,
+       "text": "ビーム・スプレーガンx2［速射］",
+       "buff": null,
+       "ko": "빔 스프레이 건 x2[속사]",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：300 → 340 Lv2：315 → 380",
+       "buff": true,
+       "ko": "Lv1：300 → 340 Lv2：315 → 380"
+      },
+      {
+       "depth": 1,
+       "text": "ヒート率軽減",
+       "buff": true,
+       "ko": "히트율 경감",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "10% → 9%",
+       "buff": true,
+       "ko": "10% → 9%"
+      },
+      {
+       "depth": 1,
+       "text": "オーバーヒート復帰時間短縮",
+       "buff": true,
+       "ko": "오버 히트 복귀 시간 단축",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "19秒 → 13秒",
+       "buff": true,
+       "ko": "19초 → 13초",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "よろけ値上昇",
+       "buff": true,
+       "ko": "비틀거림 축적치 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "17% x6 → 20% x6",
+       "buff": true,
+       "ko": "17% x6 → 20% x6"
+      },
+      {
+       "depth": 0,
+       "text": "［GR隊］用B・サーベルx2",
+       "buff": null,
+       "ko": "[GR 대]용 B 사벨 x2",
+       "left": false
+      },
+      {
+       "depth": 1,
+       "text": "威力上昇",
+       "buff": true,
+       "ko": "위력 상승",
+       "left": false
+      },
+      {
+       "depth": 2,
+       "text": "Lv1：2000 → 2200 Lv2：2150 → 2400",
+       "buff": true,
+       "ko": "Lv1：2000 → 2200 Lv2：2150 → 2400"
+      }
+     ],
      "ja": {
       "name": "ジム[ギャザーロード隊仕様]",
       "sections": [
@@ -2545,27 +3392,7 @@
         }
        ]
       }
-     },
-     "miss": [
-      {
-       "s": 0,
-       "r": 2,
-       "l": 1,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 3,
-       "l": 2,
-       "why": "wait"
-      },
-      {
-       "s": 0,
-       "r": 4,
-       "l": 3,
-       "why": "wait"
-      }
-     ]
+     }
     },
     {
      "ko": "하디건",
