@@ -279,6 +279,8 @@ function lvBreakdown(value) {
 /** 한국어 표기에 맞춘 단위 — 「発/分」→「발/분」, 「秒」 제거(정수는 .0) */
 function koValue(v) {
   let s = String(v).replace(/発\/分/g, '발/분').replace(/発\/秒/g, '발/초');
+  // 「約1.1秒」 — 어림값은 「약 1.1초」 로 단위까지 적는다(2026-12-24 베르가 바루스)
+  if (s.includes('約')) return s.replace(/約\s*/g, '약 ').replace(/秒/g, '초').trim();
   if (s.includes('秒')) {
     s = s.replace(/秒/g, '').trim();
     if (/^\d+$/.test(s)) s += '.0';
