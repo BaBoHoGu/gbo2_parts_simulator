@@ -1,6 +1,33 @@
 {
- "pickupsUpdated": "2026-12-17",
+ "pickupsUpdated": "2026-12-24",
  "pickups": [
+  {
+   "name": "G파이터",
+   "consoleStart": "2026-12-24",
+   "consoleEnd": "2026-12-31",
+   "start": "2027-02-25",
+   "end": "2027-03-04",
+   "tokens": 120,
+   "url": "https://bo2.ggame.jp/kr/info/?p=205553"
+  },
+  {
+   "name": "겨울 축제 캠페인 ③ 【제4탄】 커스텀 파츠",
+   "consoleStart": "2026-12-24",
+   "consoleEnd": "2026-12-31",
+   "start": "2027-02-25",
+   "end": "2027-03-04",
+   "tokens": 90,
+   "url": "https://bo2.ggame.jp/kr/info/?p=205566"
+  },
+  {
+   "name": "겨울 축제 캠페인 ③ 【제4탄】 커스텀 파츠",
+   "consoleStart": "2026-12-24",
+   "consoleEnd": "2026-12-31",
+   "start": "2027-02-25",
+   "end": "2027-03-04",
+   "tokens": 90,
+   "url": "https://bo2.ggame.jp/kr/info/?p=205578"
+  },
   {
    "name": "겨울 축제 캠페인 ③ 【제3탄】 F90[NG 타입]",
    "consoleStart": "2026-12-17",
@@ -146,15 +173,6 @@
    "url": "https://bo2.ggame.jp/kr/info/?p=200459"
   },
   {
-   "name": "레코드 브레이커",
-   "consoleStart": "2026-10-22",
-   "consoleEnd": "2026-10-29",
-   "start": "2026-12-24",
-   "end": "2026-12-31",
-   "tokens": 120,
-   "url": "https://bo2.ggame.jp/kr/info/?p=199726"
-  },
-  {
    "name": "【배틀 오퍼레이션 가을 축제】 MS",
    "consoleStart": "2026-10-15",
    "consoleEnd": "2026-10-29",
@@ -164,8 +182,15 @@
    "url": "https://bo2.ggame.jp/kr/info/?p=198978"
   }
  ],
- "steamUpdated": "2026-12-17",
+ "steamUpdated": "2026-12-24",
  "steamNews": [
+  {
+   "name": "레코드 브레이커",
+   "start": "2026-12-24",
+   "end": "2026-12-31",
+   "tokens": 120,
+   "url": "https://store.steampowered.com/news/app/1367080/view/234913738898016419?l=koreana"
+  },
   {
    "name": "밴디트",
    "start": "2026-12-17",
@@ -214,13 +239,6 @@
    "end": "2026-12-03",
    "tokens": 195,
    "url": "https://store.steampowered.com/news/app/1367080/view/714545101887504953?l=koreana"
-  },
-  {
-   "name": "카풀(CN) & 카풀",
-   "start": "2026-11-19",
-   "end": "2026-11-26",
-   "tokens": null,
-   "url": "https://store.steampowered.com/news/app/1367080/view/714544468141801859?l=koreana"
   }
  ]
 }
