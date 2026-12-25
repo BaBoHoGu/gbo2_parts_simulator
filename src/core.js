@@ -565,6 +565,12 @@ const HIGHSPEED_EXCLUSIVE = ['CP内蔵特殊構造材'];
    이름으로 적고, movecap_check 가 설명에서 다시 뽑아 대조한다(새 파츠가 생기면 그때 운다). */
 const SPEED_EXCLUSIVE = ['ハロ（V）', 'コネクティングシステム[汎用Ⅰ型]'];
 
+/* 동시 장착 금지를 **안 받는** 파츠 — 상대 쪽에 금지가 적혀 있어도 같이 달린다.
+   의문의 전자 회로: 2026-10-29 공식 문언 조정 「一部のカスタムパーツにある同時装備不可の制限を受けない」
+   (위키 7967 備考 「スピード上昇系パーツとも同時装備可能」, gbo2.jp 판정식도 이 파츠를 뺀다). */
+const EXCLUSION_FREE = ['謎の電子回路'];
+const isExclusionFree = p => !!(p && p.name && EXCLUSION_FREE.some(n => p.name.includes(n)));
+
 /** `カテゴリ特攻プログラム_<속성>` — 이름의 속성과 기체 속성이 같아야 장착 가능. */
 const CATEGORY_PROGRAM = /^カテゴリ特攻プログラム_(.+)$/;
 
@@ -1169,6 +1175,8 @@ const raisesTurn = p =>
 /** 스피드/선회 상승 파츠끼리의 동시 장착 제한. */
 function conflictsWithMovement(part, equipped) {
   if (equipped.some(e => e.name === part.name)) return true;
+  if (isExclusionFree(part)) return false;
+  if (equipped.some(isExclusionFree)) equipped = equipped.filter(e => !isExclusionFree(e));
   const selfExclusive = isExclusiveMover(part);
   const selfSpeed = raisesSpeed(part);
   const selfTurn = raisesTurn(part);

@@ -85,9 +85,20 @@ if (halo && cp) {
     ok('하로(V)(「스피드가 오르는 파츠와 같이 못 단다」)는 고성능 주행 제어 기구와 안 달린다 — 양방향',
       C.conflictsWithMovement(kou, [halo]) === true && C.conflictsWithMovement(halo, [kou]) === true);
   }
-  if (han && nazo) {
-    ok('커넥팅 시스템[범용Ⅰ형](금지 적힘)은 수수께끼의 전자 회로와 안 달린다 — 양방향',
-      C.conflictsWithMovement(nazo, [han]) === true && C.conflictsWithMovement(han, [nazo]) === true);
+  if (han && kou) {
+    ok('커넥팅 시스템[범용Ⅰ형](금지 적힘)은 고성능 주행 제어 기구와 안 달린다 — 양방향',
+      C.conflictsWithMovement(kou, [han]) === true && C.conflictsWithMovement(han, [kou]) === true);
+  }
+  /* 의문의 전자 회로는 **금지가 적힌 파츠와도** 달린다 — 2026-10-29 공식 문언 조정
+     「本パーツは一部のカスタムパーツにある同時装備不可の制限を受けない」(위키 7967). */
+  if (nazo) {
+    const stuck = every.filter(p => p.name !== nazo.name
+      && (C.conflictsWithMovement(nazo, [p]) || C.conflictsWithMovement(p, [nazo])
+        || C.effectConflict(nazo, [p]) || C.effectConflict(p, [nazo]))).map(p => p.name);
+    ok('의문의 전자 회로는 모든 파츠와 같이 달린다 — 양방향  (was 금지 적힌 다섯과 막힘)', stuck.length === 0, stuck);
+    ok('의문의 전자 회로 두 장은 안 달린다', C.conflictsWithMovement(nazo, [nazo]) === true);
+    if (halo && cp) ok('회로가 끼어 있어도 하로(V)와 CP 는 여전히 막힌다',
+      C.conflictsWithMovement(cp, [nazo, halo]) === true && C.conflictsWithMovement(halo, [nazo, cp]) === true);
   }
   // 목록이 설명과 어긋나지 않는가 — 「스피드 또는 선회」 는 SPEED_TURN_EXCLUSIVE 쪽이라 뺀다
   const want = every.filter(p => /スピードが(?:上昇|増加)する(?:カスタム)?パーツ[^。]*?同時装備/.test(String(p.description || ''))
