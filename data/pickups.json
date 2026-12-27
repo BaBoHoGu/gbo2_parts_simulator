@@ -1,5 +1,5 @@
 {
- "pickupsUpdated": "2026-12-25",
+ "pickupsUpdated": "2026-12-28",
  "pickups": [
   {
    "name": "G파이터",
@@ -182,7 +182,7 @@
    "url": "https://bo2.ggame.jp/kr/info/?p=198978"
   }
  ],
- "steamUpdated": "2026-12-25",
+ "steamUpdated": "2026-12-28",
  "steamNews": [
   {
    "name": "레코드 브레이커",
@@ -232,13 +232,6 @@
    "end": "2026-12-10",
    "tokens": 285,
    "url": "https://store.steampowered.com/news/app/1367080/view/714545736599994888?l=koreana"
-  },
-  {
-   "name": "ν건담[더블 핀 판넬 장비]",
-   "start": "2026-11-26",
-   "end": "2026-12-03",
-   "tokens": 195,
-   "url": "https://store.steampowered.com/news/app/1367080/view/714545101887504953?l=koreana"
   }
  ]
 }
