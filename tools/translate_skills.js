@@ -26,16 +26,17 @@ const rdSafe = (...p) => { try { return rd(...p); } catch { return {}; } };
     if (s.desc) texts.add(s.desc);
   }
   // 스킬명: 기존 사전 우선, 없으면 MT 대상
+  let named = 0;   // 사전에서 옮겨 담은 이름 — 새로 번역할 것이 없어도 저장해야 화면에 뜬다(Gパーツ制御機構 2026-12-28)
   for (const n of names) {
     if (cache[n]) continue;
-    if (nameDict[n] && !hasJa(nameDict[n])) cache[n] = nameDict[n];
+    if (nameDict[n] && !hasJa(nameDict[n])) { cache[n] = nameDict[n]; named++; }
   }
 
   /* 이미 쌓인 캐시도 훑어 고친다 — 번역기는 캐시에 있는 칸을 건너뛰므로,
      post() 를 새로 넣어도 예전에 어긋난 채 저장된 칸에는 손이 닿지 않는다.
      사전은 생성물이지만 이 캐시만은 다시 만들어지지 않으니, 여기서 스스로 고치게 둔다. */
   {
-    let fixed = 0;
+    let fixed = named;
     for (const [k, v] of Object.entries(cache)) {
       if (typeof v !== 'string') continue;
       const p = post(v);

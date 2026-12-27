@@ -79,7 +79,9 @@ for (const f of fs.readdirSync(WIKI).filter(x => x.endsWith('.html'))) {
 
   for (const t of seg.matchAll(/<table[\s\S]*?<\/table>/gi)) {
     for (const row of parseTable(t[0])) {
-      const line = row.join(' ');
+      /* 「宇宙では以下の効果を発揮 … スピード ＋80 / 旋回 ＋20」(G파이터 Gパーツ制御機構) — 우주에서 **늘** 걸리는 값이고
+         위키 스탯 표(旋回（宇宙） 65)에 이미 들어 있다. 켜는 버프로 담으면 두 번 더해지고 지상에도 붙는다. */
+      const line = row.join(' ').replace(/宇宙では以下の効果を発揮.*$/, '');
       // 케이스 ② — 이 스킬(부모) 발동 시 「X」LV1 付与. 부모의 발동 조건을 그대로 물려준다.
       // (부모 자신이 버프 수치가 없어 아래에서 걸러지더라도 부여 정보는 먼저 모아 둔다)
       for (const gm of line.matchAll(/[「『]([^」『]{2,30})[」『][^。「『]{0,12}付与/g)) {

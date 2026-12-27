@@ -247,7 +247,7 @@
   const thrEnvOf = seg => /宇宙にお|宇宙での/.test(seg) ? 'space'
     : /地上にお|地上での/.test(seg) ? 'ground' : null;
 
-  const THR_ALWAYS_START = /高速移動開始時[^。]{0,40}?消費量を\s*(\d+)\s*[%％]\s*軽減/;
+  const THR_ALWAYS_START = /高速移動開始時[^。]{0,40}?消費量[をが]\s*(\d+)\s*[%％]\s*軽減/;
   const THR_ALWAYS_USE = /高速移動と[^。]{0,12}を使用した時/;
 
   /* 태클·점프·낙하의 소비는 **한 번 드는 비용**이다 — 고속이동 중 초당 소비가 아니다.
@@ -256,10 +256,15 @@
      「태클」이나 「공중」을 체크하면 부스트 지속이 최대 1.67배(강화 태클 LV9)로 부풀었다.
      같은 줄에 高速移動 이 함께 적혀 있으면 이동 몫을 말하는 것이라 그대로 읽는다. */
   const THR_ACTION_ONLY = seg => /タックル|ジャンプ|落下/.test(seg) && !/高速移動/.test(seg);
+  /* 변형을 풀 때 드는 몫(「変形解除時スラスター消費 －60%」 · 「変形時から通常時へ変形するときの…」)도 한 번 드는 비용이다.
+     G파이터에서 이동 중 소비 −50% 에 더해져 한 상황의 경감이 110% 가 됐다(2026-12-28).
+     같은 줄에 高速移動 이 있으면(変形機構最適化制御) 이동 몫을 말하는 것이라 그대로 읽는다. */
+  const THR_UNFOLD_ONLY = seg => /変形解除|変形時から通常時へ/.test(seg) && !/高速移動/.test(seg);
 
   /** 한 조각에서 스러스터 효과 하나를 읽는다. 없으면 null. */
   function thrReadSeg(seg) {
     let m;
+    if (THR_UNFOLD_ONLY(seg)) return null;
     if ((m = THR_ALWAYS_START.exec(seg))) return { key: 'cutInit', v: +m[1], always: true };
     /* 「量」이 붙기도 하고 안 붙기도 한다 — 전수로 세어 보니 **79 곳(33 종)** 이 量 없이
        적혀 있었고 통째로 새고 있었다(V2 의 「スラスター継続消費 －70%」가 그 하나다).
@@ -370,7 +375,8 @@
   /** 설명을 조각으로 나눈다. 불릿(・…)은 **직전 머리줄의 조건**을 물려받는다 —
    *  「発動中は」 다음 줄에 「・スラスター消費 －25%」가 오는 꼴이 아주 많다. */
   function thrSegments(blob) {
-    const raw = String(blob).split(/[／]|\s\/\s|。|\n/).map(x => x.trim()).filter(Boolean);
+    // 「…消費量が 50% 軽減し、高速移動開始時の…が 70% 軽減される」 — 한 문장에 값이 둘이면 갈라 읽는다(안 가르면 하나를 흘린다)
+    const raw = String(blob).replace(/([%％]\s*軽減し)[、,](?=高速移動開始時)/g, '$1\n').split(/[／]|\s\/\s|。|\n/).map(x => x.trim()).filter(Boolean);
     const out = [];
     let carried = null;
     for (const seg of raw) {
@@ -418,6 +424,8 @@
         for (const r of list) {
           // 몇 초짜리는 **절대 상시가 아니다.** 조건을 못 읽었어도 체크식으로 둔다.
           const c = r.always ? null : (cond || (r.burst ? '발동중' : null));
+          // 효과 문장에서 이미 상시로 읽은 값을 설명 불릿이 되풀이한 것 — 조건부로 또 담으면 두 번 센다
+          if (c === '발동중' && /^[・･]/.test(seg) && seen.has(r.key + ':' + r.v + '::' + (env || ''))) continue;
           const sig = r.key + ':' + r.v + ':' + (c || '') + ':' + (env || '');
           if (seen.has(sig)) continue;
           seen.add(sig);
